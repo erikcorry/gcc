@@ -563,6 +563,20 @@
 	operands[3] = force_reg (HImode, operands[3]);
       break;
     case LTU: case GTU: case LEU: case GEU:
+      /* Against a constant the inclusive pair is the strict one with the
+	 constant moved by one, and needs no xor: GCC hands us a < 100 as
+	 a <= 99.  0 and 0xffff, where the move would wrap, it has folded.  */
+      if (CONST_INT_P (operands[3]))
+	{
+	  unsigned HOST_WIDE_INT k = UINTVAL (operands[3]) & 0xffff;
+	  enum rtx_code code = GET_CODE (operands[1]);
+	  if (code == LEU && k != 0xffff)
+	    code = LTU, k++;
+	  else if (code == GEU && k != 0)
+	    code = GTU, k--;
+	  operands[3] = gen_int_mode (k, HImode);
+	  operands[1] = gen_rtx_fmt_ee (code, HImode, operands[2], operands[3]);
+	}
       operands[3] = force_reg (HImode, operands[3]);
       break;
     default:
@@ -616,6 +630,19 @@
   ""
   "isset\t%0, %0, #%2")
 
+;; The field clear is isset inverted.  A one-bit test needs none of this: combine
+;; makes it an xor of a zero_extract, and *isset_bit matches that.  A wider mask
+;; stays an eq, which without this was an and and an iseq against 0.  Its
+;; length is ishi's with the xor.
+(define_insn "*isclr"
+  [(set (match_operand:HI 0 "register_operand" "=r")
+	(eq:HI (and:HI (match_operand:HI 1 "register_operand" "0")
+		       (match_operand:HI 2 "fructus_mask_operand" "K"))
+	       (const_int 0)))]
+  ""
+  "isset\t%0, %0, #%2\n\txor\t%0, %0, #1"
+  [(set (attr "length") (symbol_ref "fructus_ishi_length (operands, true)"))])
+
 (define_insn "*isset_bit"
   [(set (match_operand:HI 0 "register_operand" "=r")
 	(zero_extract:HI (match_operand:HI 1 "register_operand" "0")
@@ -625,6 +652,78 @@
 {
   operands[2] = gen_int_mode (HOST_WIDE_INT_1 << INTVAL (operands[2]), HImode);
   return "isset\t%0, %0, #%2";
+})
+
+;; AN INVERTED PREDICATE PLUS A CONSTANT drops its xor: !p + c is (c + 1) - p,
+;; an rsb that is as long as the add.  `a <= b ? 5 : 4' is ishi and rsb #5.
+;; Insns for combine to find, split back into the two before register
+;; allocation: combine tries a define_split only on three insns, and this is
+;; two.
+(define_code_iterator inv_ucmp [leu geu])
+(define_code_attr inv_ucmp_pos [(leu "gtu") (geu "ltu")])
+
+(define_insn_and_split "*<code>_plus"
+  [(set (match_operand:HI 0 "register_operand" "=r")
+	(plus:HI (inv_ucmp:HI (match_operand:HI 1 "register_operand" "r")
+			      (match_operand:HI 2 "register_operand" "r"))
+		 (match_operand:HI 3 "const_int_operand" "")))]
+  "fructus_imm10_p (INTVAL (operands[3]) + 1)"
+  "#"
+  "&& 1"
+  [(set (match_dup 0) (<inv_ucmp_pos>:HI (match_dup 1) (match_dup 2)))
+   (set (match_dup 0) (minus:HI (match_dup 4) (match_dup 0)))]
+{
+  operands[4] = gen_int_mode (INTVAL (operands[3]) + 1, HImode);
+})
+
+(define_insn_and_split "*ne_plus"
+  [(set (match_operand:HI 0 "register_operand" "=r")
+	(plus:HI (ne:HI (match_operand:HI 1 "register_operand" "r")
+			(match_operand:HI 2 "fructus_imm10_operand" "rI"))
+		 (match_operand:HI 3 "const_int_operand" "")))]
+  "fructus_imm10_p (INTVAL (operands[3]) + 1)"
+  "#"
+  "&& 1"
+  [(set (match_dup 0) (eq:HI (match_dup 1) (match_dup 2)))
+   (set (match_dup 0) (minus:HI (match_dup 4) (match_dup 0)))]
+{
+  operands[4] = gen_int_mode (INTVAL (operands[3]) + 1, HImode);
+})
+
+(define_insn_and_split "*isclr_plus"
+  [(set (match_operand:HI 0 "register_operand" "=r")
+	(plus:HI (eq:HI (and:HI (match_operand:HI 1 "register_operand" "0")
+				(match_operand:HI 2 "fructus_mask_operand" "K"))
+			(const_int 0))
+		 (match_operand:HI 3 "const_int_operand" "")))]
+  "fructus_imm10_p (INTVAL (operands[3]) + 1)"
+  "#"
+  "&& 1"
+  [(set (match_dup 0) (ne:HI (and:HI (match_dup 1) (match_dup 2))
+			     (const_int 0)))
+   (set (match_dup 0) (minus:HI (match_dup 4) (match_dup 0)))]
+{
+  operands[4] = gen_int_mode (INTVAL (operands[3]) + 1, HImode);
+})
+
+;; One bit clear is the bit of the register with that bit flipped.
+(define_insn_and_split "*isclr_bit_plus"
+  [(set (match_operand:HI 0 "register_operand" "=r")
+	(plus:HI (zero_extract:HI
+		   (xor:HI (match_operand:HI 1 "register_operand" "0")
+			   (match_operand:HI 2 "const_int_operand" ""))
+		   (const_int 1)
+		   (match_operand 3 "fructus_bitpos_operand" ""))
+		 (match_operand:HI 4 "const_int_operand" "")))]
+  "INTVAL (operands[2]) == HOST_WIDE_INT_1 << INTVAL (operands[3])
+   && fructus_imm10_p (INTVAL (operands[4]) + 1)"
+  "#"
+  "&& 1"
+  [(set (match_dup 0) (zero_extract:HI (match_dup 1) (const_int 1)
+				       (match_dup 3)))
+   (set (match_dup 0) (minus:HI (match_dup 5) (match_dup 0)))]
+{
+  operands[5] = gen_int_mode (INTVAL (operands[4]) + 1, HImode);
 })
 
 ;; -------------------------------------------------------------------------
