@@ -565,8 +565,8 @@ fructus_alu_length (enum rtx_code code, rtx *operands)
 
   if (!CONST_INT_P (b))
     {
-      /* add r0, r0, r1 and add r1, r1, r0 have one-byte encodings, and
-	 fructus_output_alu puts a commutative pair in whichever order
+      /* add r0, r0, r1 and add r1, r0, r1 have one-byte encodings, and
+	 fructus_output_alu puts a commutative pair in the order that
 	 reaches them.  It prints add r0, r0, r0 as shl r0, r0, #1, which
 	 is one byte too.  */
       if (code == PLUS && fructus_reg_is (d, 0)
@@ -684,10 +684,14 @@ fructus_output_alu (enum rtx_code code, rtx *operands)
       && fructus_same_reg_p (operands[0], operands[2]))
     return "shl\t%0, %0, #1";
 
-  /* Commutative, so name the destination first when it is the second source:
-     that is the shape the one-byte adds have.  */
-  if (fructus_same_reg_p (operands[0], operands[2])
-      && !fructus_same_reg_p (operands[0], operands[1]))
+  /* Commutative, so the one-byte adds' sources, r0 and r1, go in that
+     order; otherwise name the destination first when it is the second
+     source.  */
+  if (fructus_reg_is (operands[1], 1) && fructus_reg_is (operands[2], 0))
+    snprintf (buf, sizeof buf, "%s\t%%0, %%2, %%1", mn);
+  else if (fructus_same_reg_p (operands[0], operands[2])
+	   && !fructus_same_reg_p (operands[0], operands[1])
+	   && !(fructus_reg_is (operands[1], 0) && fructus_reg_is (operands[2], 1)))
     snprintf (buf, sizeof buf, "%s\t%%0, %%2, %%1", mn);
   else
     snprintf (buf, sizeof buf, "%s\t%%0, %%1, %%2", mn);
