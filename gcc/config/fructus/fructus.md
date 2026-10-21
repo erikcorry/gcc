@@ -541,6 +541,48 @@
     FAIL;
 })
 
+;; The same two instructions join two words: (x << 8) | (y >> 8), x's low
+;; byte over y's high one.  That is a word of a 32-bit rotate by 8 or 24, or
+;; of a 32-bit shift by 8, where the shifts and an or are three.  The rotate
+;; is the case above with x and y the same register.
+;;
+;; THE lsr WRITES BEFORE THE movhi READS x, so as above the destination must
+;; not be x, or a scratch takes the shifted byte.  It may be y, which the lsr
+;; reads first: the second alternative ties it there, and the earlyclobber
+;; still keeps it off x, since an earlyclobber output may share a register
+;; only with the input it is matched to.  Without that alternative a
+;; destination that was y's register cost a `mov' to copy y away first.
+(define_insn "*funnel8_<code>"
+  [(set (match_operand:HI 0 "register_operand" "=&r,&r,r")
+	(bytes:HI (ashift:HI (match_operand:HI 1 "register_operand" "r,r,0")
+			     (const_int 8))
+		  (lshiftrt:HI (match_operand:HI 2 "register_operand" "r,0,r")
+			       (const_int 8))))
+   (clobber (match_scratch:HI 3 "=X,X,&r"))]
+  ""
+  "@
+   lsr\t%0, %2, #8\n\tmovhi\t%0, %0, %1
+   lsr\t%0, %2, #8\n\tmovhi\t%0, %0, %1
+   lsr\t%3, %2, #8\n\tmovhi\t%0, %3, %1"
+  [(set_attr "length" "4")])
+
+;; AND THE OTHER WAY ROUND.  An ashift and an lshiftrt rank the same for
+;; canonical order, so combine leaves the operands of the ior or plus as it
+;; found them, and a 32-bit right shift by 8 reaches it lshiftrt first.
+(define_insn "*funnel8_<code>_rev"
+  [(set (match_operand:HI 0 "register_operand" "=&r,&r,r")
+	(bytes:HI (lshiftrt:HI (match_operand:HI 2 "register_operand" "r,0,r")
+			       (const_int 8))
+		  (ashift:HI (match_operand:HI 1 "register_operand" "r,r,0")
+			     (const_int 8))))
+   (clobber (match_scratch:HI 3 "=X,X,&r"))]
+  ""
+  "@
+   lsr\t%0, %2, #8\n\tmovhi\t%0, %0, %1
+   lsr\t%0, %2, #8\n\tmovhi\t%0, %0, %1
+   lsr\t%3, %2, #8\n\tmovhi\t%0, %3, %1"
+  [(set_attr "length" "4")])
+
 ;; -------------------------------------------------------------------------
 ;; Predicates as values: iseq, isset and ishi.  == and != are iseq; the
 ;; unsigned four are ishi, register against register, the two inclusive ones
