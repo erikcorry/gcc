@@ -2606,6 +2606,20 @@ fructus_expand_word_shift (rtx *operands, enum rtx_code code)
   return true;
 }
 
+/* (x << 8) | (y >> 8) into DST, as *funnel8_ior in fructus.md matches it:
+   a word of a 32-bit rotate by 8 or 24.  */
+
+rtx
+fructus_gen_funnel8 (rtx dst, rtx x, rtx y)
+{
+  rtx val = gen_rtx_IOR (HImode, gen_rtx_ASHIFT (HImode, x, GEN_INT (8)),
+			 gen_rtx_LSHIFTRT (HImode, y, GEN_INT (8)));
+  return gen_rtx_PARALLEL (VOIDmode,
+			   gen_rtvec (2, gen_rtx_SET (dst, val),
+				      gen_rtx_CLOBBER (VOIDmode,
+						       gen_rtx_SCRATCH (HImode))));
+}
+
 /* ==========================================================================
    Products wider than mul
 

@@ -583,6 +583,40 @@
    lsr\t%3, %2, #8\n\tmovhi\t%0, %3, %1"
   [(set_attr "length" "4")])
 
+;; A 32-bit rotate by 16 is the words swapped, and by 8 or 24 two funnels;
+;; any other count FAILs to GCC's shifts.  Rotating right by n is rotating
+;; left by 32 - n.
+(define_expand "<rot_name>si3"
+  [(set (match_operand:SI 0 "register_operand")
+	(rot8:SI (match_operand:SI 1 "register_operand")
+		 (match_operand:HI 2 "const_int_operand")))]
+  ""
+{
+  int n = INTVAL (operands[2]) & 31;
+  if (<CODE> == ROTATERT)
+    n = (32 - n) & 31;
+  if (n != 8 && n != 16 && n != 24)
+    FAIL;
+  rtx lo = gen_reg_rtx (HImode), hi = gen_reg_rtx (HImode);
+  emit_move_insn (lo, operand_subword_force (operands[1], 0, SImode));
+  emit_move_insn (hi, operand_subword_force (operands[1], 1, SImode));
+  rtx new_lo = lo, new_hi = hi;
+  if (n == 16)
+    new_lo = hi, new_hi = lo;
+  else
+    {
+      new_lo = gen_reg_rtx (HImode);
+      new_hi = gen_reg_rtx (HImode);
+      rtx x_lo = n == 8 ? lo : hi, x_hi = n == 8 ? hi : lo;
+      emit_insn (fructus_gen_funnel8 (new_lo, x_lo, x_hi));
+      emit_insn (fructus_gen_funnel8 (new_hi, x_hi, x_lo));
+    }
+  emit_clobber (operands[0]);
+  emit_move_insn (operand_subword (operands[0], 0, 1, SImode), new_lo);
+  emit_move_insn (operand_subword (operands[0], 1, 1, SImode), new_hi);
+  DONE;
+})
+
 ;; -------------------------------------------------------------------------
 ;; Predicates as values: iseq, isset and ishi.  == and != are iseq; the
 ;; unsigned four are ishi, register against register, the two inclusive ones

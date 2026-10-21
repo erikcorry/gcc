@@ -59,6 +59,7 @@ extern int fructus_ishi_length (rtx *, bool);
 
 extern bool fructus_expand_move (rtx *, machine_mode);
 extern bool fructus_expand_word_shift (rtx *, enum rtx_code);
+extern rtx fructus_gen_funnel8 (rtx, rtx, rtx);
 extern void fructus_expand_widen_mult (rtx *, bool);
 extern void fructus_expand_mulhi3_libcall (rtx *);
 extern void fructus_expand_mulsi3 (rtx *);
