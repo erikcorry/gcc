@@ -690,6 +690,10 @@ The maximum number of RTL nodes that can be recorded as combiner's last value.
 Common Joined UInteger Var(param_max_loop_header_insns) Init(20) Param Optimization
 The maximum number of insns in loop header duplicated by the copy loop headers pass.
 
+-param=size-dup-return-growth=
+Common Joined UInteger Var(param_size_dup_return_growth) Init(0) IntegerRange(0, 16) Param Optimization
+When laying out blocks for size, copy a returning block into a block that would jump to it if the copy is at most one less than this many bytes bigger than the jump; 0 disables.
+
 -param=size-layout-latch-first=
 Common Joined UInteger Var(param_size_layout_latch_first) Init(0) IntegerRange(0, 1) Param Optimization
 When laying out blocks for size, let a loop latch fall through into the loop header rather than the block entering the loop.

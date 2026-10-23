@@ -2851,6 +2851,11 @@ fructus_option_override (void)
      but taken once rather than every iteration.  */
   SET_OPTION_IF_UNSET (&global_options, &global_options_set,
 		       param_size_layout_latch_first, 1);
+
+  /* And a block that would jump to a return that is no bigger than the jmp,
+     `pop lr' and `ret' say, gets a copy of it.  */
+  SET_OPTION_IF_UNSET (&global_options, &global_options_set,
+		       param_size_dup_return_growth, 1);
 }
 
 /* ==========================================================================

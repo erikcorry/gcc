@@ -2571,6 +2571,54 @@ reorder_basic_blocks_simple (void)
 
   delete[] edges;
 
+  /* A block that still has to jump to its only successor, where that
+     successor is a short block that returns, gets a copy of it instead: the
+     copy is no bigger than the jump, give or take the growth allowed by
+     param_size_dup_return_growth, and saves a taken jump.  Without this, the
+     simple layout leaves every return path jumping to one shared epilogue.  */
+
+  if (!optimize_function_for_speed_p (cfun) && param_size_dup_return_growth)
+    {
+      if (uncond_jump_length == 0)
+	uncond_jump_length = get_uncond_jump_length ();
+      unsigned max_size
+	= uncond_jump_length + param_size_dup_return_growth - 1;
+
+      auto_vec<basic_block> blocks;
+      FOR_EACH_BB_FN (bb, cfun)
+	blocks.safe_push (bb);
+      for (basic_block src : blocks)
+	{
+	  if (!single_succ_p (src)
+	      || single_succ_edge (src)->flags & (EDGE_COMPLEX | EDGE_CROSSING))
+	    continue;
+	  basic_block dest = single_succ (src);
+	  if (dest == EXIT_BLOCK_PTR_FOR_FN (cfun)
+	      || src->aux == dest
+	      || EDGE_COUNT (dest->preds) < 2
+	      || !single_succ_p (dest)
+	      || single_succ (dest) != EXIT_BLOCK_PTR_FOR_FN (cfun)
+	      || !JUMP_P (BB_END (dest))
+	      || !returnjump_p (BB_END (dest))
+	      || !can_duplicate_block_p (dest))
+	    continue;
+	  unsigned size = 0;
+	  rtx_insn *insn;
+	  FOR_BB_INSNS (dest, insn)
+	    if (INSN_P (insn))
+	      size += get_attr_min_length (insn);
+	  if (size > max_size)
+	    continue;
+	  if (dump_file)
+	    fprintf (dump_file, "Duplicating return block %d for block %d.\n",
+		     dest->index, src->index);
+	  basic_block copy = duplicate_block (dest, single_succ_edge (src),
+					      src);
+	  copy->aux = src->aux;
+	  src->aux = copy;
+	}
+    }
+
   /* If the entry edge no longer falls through we have to make a new
      block so it can do so again.  */
 
