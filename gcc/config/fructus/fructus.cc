@@ -2835,6 +2835,22 @@ fructus_option_override (void)
      pointer would only cost a register.  */
   if (!OPTION_SET_P (flag_omit_frame_pointer))
     flag_omit_frame_pointer = 1;
+
+  /* A loop's test copied in front of it costs no bytes when the test is
+     just a compare-and-branch: the copy and the test at the bottom are two
+     three-byte br's where there was a br and a three-byte jmp.  So loops
+     optimized for size are rotated too, which saves the jmp back - two
+     cycles an iteration.  Two at -Os copies those plain tests; three, for a
+     cold loop at -O2, copies a load or an add with it.  Hot loops at -O2
+     have max-loop-header-insns, 20.  */
+  SET_OPTION_IF_UNSET (&global_options, &global_options_set,
+		       param_max_loop_header_insns_size, optimize_size ? 2 : 3);
+
+  /* And at -Os the block that goes back to a loop's top falls into it, and
+     the block that enters the loop jumps there instead: one jmp either way,
+     but taken once rather than every iteration.  */
+  SET_OPTION_IF_UNSET (&global_options, &global_options_set,
+		       param_size_layout_latch_first, 1);
 }
 
 /* ==========================================================================

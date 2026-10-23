@@ -2455,6 +2455,25 @@ reorder_basic_blocks_simple (void)
 
   if (optimize_function_for_speed_p (cfun))
     gcc_stablesort (edges, n, sizeof *edges, edge_order);
+  else if (param_size_layout_latch_first)
+    {
+      /* Except a loop's latch: a block whose only successor is the loop
+	 header falls into it in preference to the block that enters the
+	 loop.  The jump then moves from the latch, where it is taken every
+	 iteration, to the entry, where it is taken once - the same size.
+	 The function's entry edge stays first, so that the first block is
+	 still where the function starts.  */
+      mark_dfs_back_edges ();
+      int k = 1;
+      for (int j = 1; j < n; j++)
+	if (edges[j]->flags & EDGE_DFS_BACK
+	    && single_succ_p (edges[j]->src))
+	  {
+	    edge e = edges[j];
+	    memmove (&edges[k + 1], &edges[k], (j - k) * sizeof *edges);
+	    edges[k++] = e;
+	  }
+    }
 
   /* Now decide which of those edges to make fallthrough edges.  We set
      BB_VISITED if a block already has a fallthrough successor assigned
