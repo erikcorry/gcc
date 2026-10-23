@@ -43,3 +43,7 @@ Enum(fructus_zp_base) String(auto) Value(1)
 
 EnumValue
 Enum(fructus_zp_base) String(always) Value(2)
+
+minc-skip
+Target Var(fructus_inc_skip) Init(1)
+Add one to a 32-bit value in memory without touching its high word unless the low word carries.

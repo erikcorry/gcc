@@ -100,6 +100,43 @@
 }
   [(set (attr "length") (symbol_ref "fructus_double_move_length (operands)"))])
 
+;; A 32-bit counter in memory, x++, comes out of the split as two loads, an
+;; add with its carry worked out by ishi, and two stores: 13 cycles.  The low
+;; word only carries once in 65536 increments, so this does the low word and
+;; branches round the high one: 8 cycles, and the high half never leaves
+;; memory.  Only when nothing the sequence computed is read afterwards.
+(define_insn "fructus_inc32"
+  [(set (match_operand:SI 0 "memory_operand" "+m")
+	(plus:SI (match_dup 0) (const_int 1)))
+   (clobber (match_operand:HI 1 "register_operand" "=&r"))
+   (clobber (match_operand:HI 2 "register_operand" "=&r"))]
+  "fructus_inc_skip"
+  { return fructus_output_inc32 (operands); }
+  [(set (attr "length") (symbol_ref "fructus_inc32_length (operands)"))])
+
+(define_peephole2
+  [(set (match_operand:HI 0 "register_operand")
+	(match_operand:HI 1 "memory_operand"))
+   (set (match_operand:HI 2 "register_operand")
+	(match_operand:HI 3 "memory_operand"))
+   (set (match_operand:HI 4 "register_operand")
+	(plus:HI (match_operand:HI 5 "register_operand") (const_int 1)))
+   (set (match_operand:HI 6 "register_operand")
+	(ltu:HI (match_dup 4) (match_dup 5)))
+   (set (match_operand:HI 7 "register_operand")
+	(plus:HI (match_operand:HI 8 "register_operand")
+		 (match_operand:HI 9 "register_operand")))
+   (set (match_operand:HI 10 "memory_operand")
+	(match_operand:HI 11 "register_operand"))
+   (set (match_operand:HI 12 "memory_operand")
+	(match_operand:HI 13 "register_operand"))]
+  "fructus_inc_skip && fructus_inc32_p (operands)"
+  [(const_int 0)]
+{
+  fructus_emit_inc32 (operands);
+  DONE;
+})
+
 ;; -------------------------------------------------------------------------
 ;; Push and pop.  sp points at the last thing pushed, so a push is a
 ;; pre-decrement and a pop a post-increment.

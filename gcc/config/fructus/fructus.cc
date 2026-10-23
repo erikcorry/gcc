@@ -531,6 +531,139 @@ fructus_pop_length (rtx reg)
   return fructus_reg_is (reg, 2) || fructus_reg_is (reg, FRUCTUS_LR) ? 1 : 2;
 }
 
+/* A word in memory as its pointer register and offset: (mem reg) or
+   (mem (plus reg const)), and not volatile.  */
+
+static bool
+fructus_word_address (rtx mem, rtx *base, HOST_WIDE_INT *off)
+{
+  if (!MEM_P (mem) || MEM_VOLATILE_P (mem))
+    return false;
+  rtx a = XEXP (mem, 0);
+  *off = 0;
+  if (GET_CODE (a) == PLUS && CONST_INT_P (XEXP (a, 1)))
+    {
+      *off = INTVAL (XEXP (a, 1));
+      a = XEXP (a, 0);
+    }
+  if (!REG_P (a))
+    return false;
+  *base = a;
+  return true;
+}
+
+/* A 32-bit increment in memory, as it reaches peephole2: the two halves
+   loaded, in either order, then
+
+     t = lo + 1;  c = ltu (t, lo);  h = c + hi;
+
+   and both stored, in either order.  Operands 0/1 and 2/3 are the loads,
+   4/5 the add, 6 the carry, 7..9 the high add and 10..13 the stores.  The
+   halves have to be the same two words throughout, the pointer must outlive
+   them all, and nothing the sequence wrote may be read after it: the
+   replacement leaves the high half in memory unless the low one carries.  */
+
+static bool
+fructus_same_word_p (rtx a, rtx b)
+{
+  return rtx_equal_p (XEXP (a, 0), XEXP (b, 0));
+}
+
+bool
+fructus_inc32_p (rtx *operands)
+{
+  rtx b1, b3;
+  HOST_WIDE_INT o1, o3;
+  if (!fructus_word_address (operands[1], &b1, &o1)
+      || !fructus_word_address (operands[3], &b3, &o3)
+      || REGNO (b1) != REGNO (b3)
+      || MEM_VOLATILE_P (operands[10]) || MEM_VOLATILE_P (operands[12]))
+    return false;
+  int l;
+  if (o3 == o1 + 2)
+    l = 0;
+  else if (o1 == o3 + 2)
+    l = 2;
+  else
+    return false;
+  rtx lo = operands[l], hi = operands[2 - l];
+  rtx lomem = operands[l + 1], himem = operands[3 - l];
+  if (REGNO (operands[5]) != REGNO (lo))
+    return false;
+  unsigned c = REGNO (operands[6]), h = REGNO (hi);
+  if (REGNO (lo) == h || c == h || REGNO (operands[4]) == REGNO (lo))
+    return false;
+  unsigned x = REGNO (operands[8]), y = REGNO (operands[9]);
+  if (!((x == c && y == h) || (x == h && y == c)))
+    return false;
+  /* The stores: t to the low word and the high sum to the high one.  */
+  rtx t = operands[4], hs = operands[7];
+  bool ok10 = fructus_same_word_p (operands[10], lomem)
+	      && REGNO (operands[11]) == REGNO (t)
+	      && fructus_same_word_p (operands[12], himem)
+	      && REGNO (operands[13]) == REGNO (hs);
+  bool ok12 = fructus_same_word_p (operands[12], lomem)
+	      && REGNO (operands[13]) == REGNO (t)
+	      && fructus_same_word_p (operands[10], himem)
+	      && REGNO (operands[11]) == REGNO (hs);
+  if (!ok10 && !ok12)
+    return false;
+  unsigned base = REGNO (b1);
+  static const int written[] = { 0, 2, 4, 6, 7 };
+  for (int w : written)
+    if (REGNO (operands[w]) == base || !peep2_reg_dead_p (7, operands[w]))
+      return false;
+  return REGNO (t) != REGNO (hs);
+}
+
+/* The increment fructus_inc32_p accepted, as one insn: the 32-bit word in
+   memory gets one more, through t and the high sum's register.  */
+
+void
+fructus_emit_inc32 (rtx *operands)
+{
+  rtx b;
+  HOST_WIDE_INT o1, o3;
+  fructus_word_address (operands[1], &b, &o1);
+  fructus_word_address (operands[3], &b, &o3);
+  rtx lomem = o1 < o3 ? operands[1] : operands[3];
+  rtx mem = adjust_address (lomem, SImode, 0);
+  emit_insn (gen_fructus_inc32 (mem, operands[4], operands[7]));
+}
+
+/* ld t, lo; add t, t, #1; br ne, t, #0, 1f; ld u, hi; add u, u, #1;
+   st u, hi; 1: st t, lo.  The low store last, so that the branch, guessed
+   taken, does not dispatch behind a store and read its target late.  */
+
+const char *
+fructus_output_inc32 (rtx *operands)
+{
+  rtx xops[4];
+  xops[0] = operands[1];
+  xops[1] = operands[2];
+  xops[2] = adjust_address (operands[0], HImode, 0);
+  xops[3] = adjust_address (operands[0], HImode, 2);
+  output_asm_insn ("ld\t%0, %2", xops);
+  output_asm_insn ("add\t%0, %0, #1", xops);
+  output_asm_insn ("br\tne, %0, #0, 1f", xops);
+  output_asm_insn ("ld\t%1, %3", xops);
+  output_asm_insn ("add\t%1, %1, #1", xops);
+  output_asm_insn ("st\t%1, %3", xops);
+  output_asm_insn ("1:\tst\t%0, %2", xops);
+  return "";
+}
+
+int
+fructus_inc32_length (rtx *operands)
+{
+  rtx lo = adjust_address (operands[0], HImode, 0);
+  rtx hi = adjust_address (operands[0], HImode, 2);
+  return fructus_mem_length (operands[1], lo, true)
+	 + fructus_mem_length (operands[1], lo, false) + 2 + 3
+	 + fructus_mem_length (operands[2], hi, true)
+	 + fructus_mem_length (operands[2], hi, false) + 2;
+}
+
 /* jmp r5 and call r5 are one byte; any other register is two.  */
 
 int
