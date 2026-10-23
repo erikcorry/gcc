@@ -2888,10 +2888,13 @@ fructus_expand_umulsidi3 (rtx *operands)
    Only the unsigned one: there is no hand-written signed __divmodhi4, and
    without a libfunc the pass leaves signed division alone.
 
-   With -mmul every division has a routine of its own, built on recip: the
-   `_mul' names below.  As for the products, they are separate routines and
-   not the same names built twice, because libgcc is built once, without
-   -mmul, and has to run on a part with no multiplier.  32 bits gains a
+   With -mmul the 32- and 64-bit divisions have routines of their own, built
+   on the multiplier: the `_mul' names below.  16 bits keeps the plain
+   routines, whose shift-and-subtract loop beats a reciprocal and its
+   correction for any quotient under about 200.  As for the products, the
+   `_mul' routines are separate ones and not the same names built twice,
+   because libgcc is built once, without -mmul, and has to run on a part with
+   no multiplier.  32 bits gains a
    udivmod libfunc too, __udivmodsi4_mul, which returns the quotient in r0:r1
    and the remainder in r2:r3 - one 64-bit value under isa/abi.s, exactly as
    __udivmodhi4's pair is one 32-bit value.  Without -mmul the 32-bit
@@ -2902,14 +2905,10 @@ fructus_expand_umulsidi3 (rtx *operands)
 static void
 fructus_init_libfuncs (void)
 {
+  set_optab_libfunc (udivmod_optab, HImode, "__udivmodhi4");
+
   if (TARGET_MUL)
     {
-      set_optab_libfunc (udivmod_optab, HImode, "__udivmodhi4_mul");
-      set_optab_libfunc (udiv_optab, HImode, "__udivhi3_mul");
-      set_optab_libfunc (umod_optab, HImode, "__umodhi3_mul");
-      set_optab_libfunc (sdiv_optab, HImode, "__divhi3_mul");
-      set_optab_libfunc (smod_optab, HImode, "__modhi3_mul");
-
       set_optab_libfunc (udivmod_optab, SImode, "__udivmodsi4_mul");
       set_optab_libfunc (udiv_optab, SImode, "__udivsi3_mul");
       set_optab_libfunc (umod_optab, SImode, "__umodsi3_mul");
@@ -2920,10 +2919,6 @@ fructus_init_libfuncs (void)
       set_optab_libfunc (umod_optab, DImode, "__umoddi3_mul");
       set_optab_libfunc (sdiv_optab, DImode, "__divdi3_mul");
       set_optab_libfunc (smod_optab, DImode, "__moddi3_mul");
-    }
-  else
-    {
-      set_optab_libfunc (udivmod_optab, HImode, "__udivmodhi4");
     }
 
   /* With mul, the wide products have helpers of their own, built from it.
