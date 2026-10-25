@@ -56,6 +56,7 @@ extern int fructus_alu_length (enum rtx_code, rtx *);
 extern int fructus_rsb_length (rtx *);
 extern int fructus_iseq_length (rtx *, bool);
 extern int fructus_ishi_length (rtx *, bool);
+extern align_flags fructus_label_align (rtx_insn *);
 
 extern bool fructus_expand_move (rtx *, machine_mode);
 extern bool fructus_expand_word_shift (rtx *, enum rtx_code);

@@ -51,6 +51,7 @@
 #include "explow.h"
 #include "predict.h"
 #include "opts.h"
+#include "flags.h"
 #include "tm-constrs.h"
 #include "gimple.h"
 #include "gimple-iterator.h"
@@ -2519,6 +2520,25 @@ unsigned int
 fructus_data_alignment (tree type, unsigned int align)
 {
   return fructus_holds_words_p (type) && align < 16 ? 16 : align;
+}
+
+/* LABEL_ALIGN: with -malign-label-addresses=N, a label whose address is
+   taken - `&&label', a computed goto's target - starts on an N-byte
+   boundary.  An interpreter whose handlers are each in a slot of N bytes
+   can then dispatch with a shift in place of a table, see
+   R_FRUCTUS_8_DISPATCH in binutils' include/elf/fructus.h.  The padding
+   before the label is nops, in case the code before it falls through.  */
+
+align_flags
+fructus_label_align (rtx_insn *label)
+{
+  if (fructus_align_label_addresses > 1 && LABEL_PRESERVE_P (label))
+    {
+      int const log = floor_log2 (fructus_align_label_addresses);
+      return align_flags::max (align_labels,
+			       align_flags (log, (1 << log) - 1));
+    }
+  return align_labels;
 }
 
 /* TARGET_CONSTANT_ALIGNMENT: the same for a constant, but never a string,

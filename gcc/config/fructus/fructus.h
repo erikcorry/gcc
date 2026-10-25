@@ -98,6 +98,9 @@
 #define FUNCTION_BOUNDARY 8
 #define BIGGEST_ALIGNMENT 16
 #define DATA_ALIGNMENT(TYPE, ALIGN) fructus_data_alignment ((TYPE), (ALIGN))
+/* A label whose address is taken, with -malign-label-addresses: see
+   fructus_label_align.  */
+#define LABEL_ALIGN(LABEL) fructus_label_align (LABEL)
 #define EMPTY_FIELD_BOUNDARY 8
 #define STRUCTURE_SIZE_BOUNDARY 8
 #define STRICT_ALIGNMENT 0
