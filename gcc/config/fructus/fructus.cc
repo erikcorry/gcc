@@ -3006,6 +3006,14 @@ fructus_option_override (void)
    jmp, and smaller when branches share it or it is a jmp that was there
    already.  Only for the inverted shape is the far way slower, by a taken
    branch, so that one keeps its shape when L is the likely way.
+
+   A function split into hot and cold parts has the same problem with a
+   branch into the other part.  No conditional branch reaches across, so
+   bb-reorder's fix_crossing_conditional_branches gives each one a `jmp L'
+   of its own at the end of the branch's part - one each, as its
+   find_jump_block never finds the last one - and that jmp is out of reach
+   too.  Such a branch is taken as a far branch to L itself, and goes to a
+   stub in its own part, near it, like any other.
    ========================================================================== */
 
 /* How far a stub may be, measured as the length attribute measures, but
@@ -3018,6 +3026,7 @@ struct fructus_jmp_site
   rtx target;			/* The jmp's label; null for a barrier.  */
   rtx_insn *insn;		/* The jmp, or the barrier.  */
   rtx_code_label *label;	/* In front of the jmp, once one is wanted.  */
+  bool cold;			/* In the cold part.  */
 };
 
 /* Whether conditional jump INSN would be the single three-byte instruction
@@ -3062,6 +3071,26 @@ fructus_far_branch_p (rtx_insn *insn)
   return true;
 }
 
+/* Where far branch INSN means to go: its label, or when that is a jmp into
+   the other part, which only bb-reorder's stubs are, the jmp's label.  The
+   jmp is then *VIA.  */
+
+static rtx
+fructus_far_target (rtx_insn *insn, rtx_insn **via)
+{
+  rtx label = JUMP_LABEL (insn);
+  *via = NULL;
+  if (!crtl->has_bb_partition)
+    return label;
+  rtx_insn *jmp = next_active_insn (as_a <rtx_insn *> (label));
+  if (jmp && JUMP_P (jmp) && CROSSING_JUMP_P (jmp) && simplejump_p (jmp))
+    {
+      *via = jmp;
+      return JUMP_LABEL (jmp);
+    }
+  return label;
+}
+
 /* The first of SITES, which are in address order, at ADDR or after.  */
 
 static unsigned
@@ -3088,34 +3117,41 @@ fructus_first_site (const vec<fructus_jmp_site> &sites, int addr)
 static void
 fructus_reorg (void)
 {
-  if (!optimize || crtl->has_bb_partition)
+  if (!optimize)
     return;
 
   rtx_insn *insns = get_insns ();
   auto_vec<rtx_insn *> stubs;
+  hash_set<rtx_insn *> vias;
 
   for (int pass = 0; pass < 4; pass++)
     {
       shorten_branches (insns);
 
       auto_vec<fructus_jmp_site> sites;
-      auto_vec<rtx_insn *> far;
+      auto_vec<std::pair<rtx_insn *, bool> > far;
+      bool cold = false;
       for (rtx_insn *insn = insns; insn; insn = NEXT_INSN (insn))
-	if (JUMP_P (insn) && simplejump_p (insn) && LABEL_P (JUMP_LABEL (insn)))
+	if (NOTE_P (insn) && NOTE_KIND (insn) == NOTE_INSN_SWITCH_TEXT_SECTIONS)
+	  cold = !cold;
+	else if (JUMP_P (insn) && simplejump_p (insn)
+		 && LABEL_P (JUMP_LABEL (insn)))
 	  sites.safe_push ({ INSN_ADDRESSES (INSN_UID (insn)),
-			     JUMP_LABEL (insn), insn, NULL });
+			     JUMP_LABEL (insn), insn, NULL, cold });
 	else if (BARRIER_P (insn)
 		 && !(NEXT_INSN (insn) && JUMP_TABLE_DATA_P (NEXT_INSN (insn))))
 	  sites.safe_push ({ INSN_ADDRESSES (INSN_UID (insn)), NULL_RTX,
-			     insn, NULL });
+			     insn, NULL, cold });
 	else if (fructus_far_branch_p (insn))
-	  far.safe_push (insn);
+	  far.safe_push ({ insn, cold });
       if (far.is_empty ())
 	break;
 
-      for (rtx_insn *insn : far)
+      for (auto f : far)
 	{
-	  rtx target = JUMP_LABEL (insn);
+	  rtx_insn *insn = f.first, *via;
+	  bool cold = f.second;
+	  rtx target = fructus_far_target (insn, &via);
 	  int at = INSN_ADDRESSES (INSN_UID (insn));
 	  fructus_jmp_site *jmp = NULL, *bar = NULL;
 	  for (unsigned i = fructus_first_site (sites, at - FRUCTUS_STUB_REACH);
@@ -3124,6 +3160,8 @@ fructus_reorg (void)
 	    {
 	      fructus_jmp_site *s = &sites[i];
 	      int d = abs (s->addr - at);
+	      if (s->cold != cold)
+		continue;
 	      if (s->target == target && (!jmp || d < abs (jmp->addr - at)))
 		jmp = s;
 	      else if (!s->target && (!bar || d < abs (bar->addr - at)))
@@ -3136,6 +3174,8 @@ fructus_reorg (void)
 	      rtx_insn *stub = emit_jump_insn_after (gen_jump (target), label);
 	      JUMP_LABEL (stub) = target;
 	      LABEL_NUSES (target)++;
+	      if (via)
+		CROSSING_JUMP_P (stub) = 1;
 	      emit_barrier_after (stub);
 	      stubs.safe_push (stub);
 	      bar->target = target;
@@ -3153,11 +3193,14 @@ fructus_reorg (void)
 	      emit_label_before (jmp->label, jmp->insn);
 	    }
 	  redirect_jump (as_a <rtx_jump_insn *> (insn), jmp->label, 0);
+	  if (via && !vias.add (via))
+	    stubs.safe_push (via);
 	}
     }
 
   /* A branch that is long and goes to a jmp goes to the jmp's label
-     instead, and a stub nothing goes to any more goes.  */
+     instead, unless that is in the other part, and a stub nothing goes to
+     any more goes - bb-reorder's too.  */
   shorten_branches (insns);
   for (rtx_insn *insn = insns; insn; insn = NEXT_INSN (insn))
     if (JUMP_P (insn) && any_condjump_p (insn) && get_attr_length (insn) > 3
@@ -3166,14 +3209,15 @@ fructus_reorg (void)
 	rtx_insn *jmp = NEXT_INSN (as_a <rtx_insn *> (JUMP_LABEL (insn)));
 	while (jmp && (LABEL_P (jmp) || NOTE_P (jmp) || DEBUG_INSN_P (jmp)))
 	  jmp = NEXT_INSN (jmp);
-	if (jmp && JUMP_P (jmp) && simplejump_p (jmp)
+	if (jmp && JUMP_P (jmp) && simplejump_p (jmp) && !CROSSING_JUMP_P (jmp)
 	    && JUMP_LABEL (jmp) != JUMP_LABEL (insn))
 	  redirect_jump (as_a <rtx_jump_insn *> (insn), JUMP_LABEL (jmp), 0);
       }
   for (rtx_insn *stub : stubs)
     {
       rtx_insn *p = PREV_INSN (stub);
-      while (LABEL_P (p) && LABEL_NUSES (p) == 0)
+      while ((LABEL_P (p) && LABEL_NUSES (p) == 0 && !LABEL_PRESERVE_P (p))
+	     || (NOTE_P (p) && NOTE_KIND (p) == NOTE_INSN_BASIC_BLOCK))
 	p = PREV_INSN (p);
       if (!BARRIER_P (p))
 	continue;
