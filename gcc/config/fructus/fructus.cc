@@ -33,6 +33,7 @@
 #include "tm_p.h"
 #include "regs.h"
 #include "emit-rtl.h"
+#include "cfgrtl.h"
 #include "diagnostic-core.h"
 #include "output.h"
 #include "stor-layout.h"
@@ -2987,8 +2988,208 @@ fructus_option_override (void)
 }
 
 /* ==========================================================================
+   Far branches
+
+   A compare-and-branch reaches 127 bytes, and fructus_output_cbranch makes
+   one that reaches further into `br !c, 1f; jmp L; 1:' - or, when only c has
+   an encoding, `br c, 1f; jmp 2f; 1: jmp L; 2:'.  Both put a taken branch or
+   a jmp on the way that falls through, which is the way the layout expects
+   to be taken.  Better is a branch, still three bytes, to a `jmp L' that
+   nothing falls into and that is near:
+
+	br	c, a, b, 1f		...
+	...				jmp	r0
+					1: jmp	L
+
+   It falls through as a near branch does, and the far way costs the jmp it
+   was paying anyway.  The stub is no bigger than the inverted shape's own
+   jmp, and smaller when branches share it or it is a jmp that was there
+   already.  Only for the inverted shape is the far way slower, by a taken
+   branch, so that one keeps its shape when L is the likely way.
+   ========================================================================== */
+
+/* How far a stub may be, measured as the length attribute measures, but
+   with room for the three bytes of each stub that goes in between.  */
+#define FRUCTUS_STUB_REACH 96
+
+struct fructus_jmp_site
+{
+  int addr;			/* Of the jmp, or of what follows the barrier.  */
+  rtx target;			/* The jmp's label; null for a barrier.  */
+  rtx_insn *insn;		/* The jmp, or the barrier.  */
+  rtx_code_label *label;	/* In front of the jmp, once one is wanted.  */
+};
+
+/* Whether conditional jump INSN would be the single three-byte instruction
+   if its target were near.  Only a compare against a constant can lack one:
+   the mask and overflow branches have both senses.  */
+
+static bool
+fructus_short_branch_p (rtx_insn *insn)
+{
+  rtx ite = SET_SRC (pc_set (insn));
+  rtx cond = XEXP (ite, 0);
+  if (!REG_P (XEXP (cond, 0)))
+    return true;
+  enum rtx_code code = GET_CODE (cond);
+  if (XEXP (ite, 1) == pc_rtx)
+    code = reverse_condition (code);
+  return fructus_cbranch_ok_p (XEXP (cond, 1), code, HImode);
+}
+
+/* Whether INSN is a conditional jump with a long shape that a stub makes
+   short: its label out of reach, and one instruction would do when near.  */
+
+static bool
+fructus_far_branch_p (rtx_insn *insn)
+{
+  if (!JUMP_P (insn) || !any_condjump_p (insn) || get_attr_length (insn) <= 3)
+    return false;
+  rtx label = JUMP_LABEL (insn);
+  if (!label || !LABEL_P (label))
+    return false;
+  int d = INSN_ADDRESSES (INSN_UID (label)) - INSN_ADDRESSES (INSN_UID (insn));
+  if ((d >= -120 && d <= 120) || !fructus_short_branch_p (insn))
+    return false;
+  if (get_attr_length (insn) == 6)
+    {
+      rtx note = find_reg_note (insn, REG_BR_PROB, 0);
+      if (note
+	  && (profile_probability::from_reg_br_prob_note (XINT (note, 0))
+	      > profile_probability::even ()))
+	return false;
+    }
+  return true;
+}
+
+/* The first of SITES, which are in address order, at ADDR or after.  */
+
+static unsigned
+fructus_first_site (const vec<fructus_jmp_site> &sites, int addr)
+{
+  unsigned lo = 0, hi = sites.length ();
+  while (lo < hi)
+    {
+      unsigned mid = (lo + hi) / 2;
+      if (sites[mid].addr < addr)
+	lo = mid + 1;
+      else
+	hi = mid;
+    }
+  return lo;
+}
+
+/* Send the far branches to stubs.  Each goes to the nearest jmp to its
+   label, else to a new one after the nearest barrier, which the branches
+   after it can then share.  Lengths move as stubs go in, so that is done a
+   few times over, and a branch a stub's growth put back out of reach then
+   goes to its label again.  */
+
+static void
+fructus_reorg (void)
+{
+  if (!optimize || crtl->has_bb_partition)
+    return;
+
+  rtx_insn *insns = get_insns ();
+  auto_vec<rtx_insn *> stubs;
+
+  for (int pass = 0; pass < 4; pass++)
+    {
+      shorten_branches (insns);
+
+      auto_vec<fructus_jmp_site> sites;
+      auto_vec<rtx_insn *> far;
+      for (rtx_insn *insn = insns; insn; insn = NEXT_INSN (insn))
+	if (JUMP_P (insn) && simplejump_p (insn) && LABEL_P (JUMP_LABEL (insn)))
+	  sites.safe_push ({ INSN_ADDRESSES (INSN_UID (insn)),
+			     JUMP_LABEL (insn), insn, NULL });
+	else if (BARRIER_P (insn)
+		 && !(NEXT_INSN (insn) && JUMP_TABLE_DATA_P (NEXT_INSN (insn))))
+	  sites.safe_push ({ INSN_ADDRESSES (INSN_UID (insn)), NULL_RTX,
+			     insn, NULL });
+	else if (fructus_far_branch_p (insn))
+	  far.safe_push (insn);
+      if (far.is_empty ())
+	break;
+
+      for (rtx_insn *insn : far)
+	{
+	  rtx target = JUMP_LABEL (insn);
+	  int at = INSN_ADDRESSES (INSN_UID (insn));
+	  fructus_jmp_site *jmp = NULL, *bar = NULL;
+	  for (unsigned i = fructus_first_site (sites, at - FRUCTUS_STUB_REACH);
+	       i < sites.length () && sites[i].addr <= at + FRUCTUS_STUB_REACH;
+	       i++)
+	    {
+	      fructus_jmp_site *s = &sites[i];
+	      int d = abs (s->addr - at);
+	      if (s->target == target && (!jmp || d < abs (jmp->addr - at)))
+		jmp = s;
+	      else if (!s->target && (!bar || d < abs (bar->addr - at)))
+		bar = s;
+	    }
+	  if (!jmp && bar)
+	    {
+	      rtx_code_label *label = gen_label_rtx ();
+	      emit_label_after (label, bar->insn);
+	      rtx_insn *stub = emit_jump_insn_after (gen_jump (target), label);
+	      JUMP_LABEL (stub) = target;
+	      LABEL_NUSES (target)++;
+	      emit_barrier_after (stub);
+	      stubs.safe_push (stub);
+	      bar->target = target;
+	      bar->insn = stub;
+	      bar->label = label;
+	      jmp = bar;
+	    }
+	  if (!jmp)
+	    continue;
+	  if (!jmp->label && LABEL_P (PREV_INSN (jmp->insn)))
+	    jmp->label = as_a <rtx_code_label *> (PREV_INSN (jmp->insn));
+	  else if (!jmp->label)
+	    {
+	      jmp->label = gen_label_rtx ();
+	      emit_label_before (jmp->label, jmp->insn);
+	    }
+	  redirect_jump (as_a <rtx_jump_insn *> (insn), jmp->label, 0);
+	}
+    }
+
+  /* A branch that is long and goes to a jmp goes to the jmp's label
+     instead, and a stub nothing goes to any more goes.  */
+  shorten_branches (insns);
+  for (rtx_insn *insn = insns; insn; insn = NEXT_INSN (insn))
+    if (JUMP_P (insn) && any_condjump_p (insn) && get_attr_length (insn) > 3
+	&& LABEL_P (JUMP_LABEL (insn)))
+      {
+	rtx_insn *jmp = NEXT_INSN (as_a <rtx_insn *> (JUMP_LABEL (insn)));
+	while (jmp && (LABEL_P (jmp) || NOTE_P (jmp) || DEBUG_INSN_P (jmp)))
+	  jmp = NEXT_INSN (jmp);
+	if (jmp && JUMP_P (jmp) && simplejump_p (jmp)
+	    && JUMP_LABEL (jmp) != JUMP_LABEL (insn))
+	  redirect_jump (as_a <rtx_jump_insn *> (insn), JUMP_LABEL (jmp), 0);
+      }
+  for (rtx_insn *stub : stubs)
+    {
+      rtx_insn *p = PREV_INSN (stub);
+      while (LABEL_P (p) && LABEL_NUSES (p) == 0)
+	p = PREV_INSN (p);
+      if (!BARRIER_P (p))
+	continue;
+      delete_insn (NEXT_INSN (stub));
+      while (NEXT_INSN (p) != stub)
+	delete_insn (NEXT_INSN (p));
+      delete_insn (stub);
+    }
+}
+
+/* ==========================================================================
    The target structure
    ========================================================================== */
+
+#undef  TARGET_MACHINE_DEPENDENT_REORG
+#define TARGET_MACHINE_DEPENDENT_REORG fructus_reorg
 
 #undef  TARGET_OPTION_OVERRIDE
 #define TARGET_OPTION_OVERRIDE fructus_option_override
