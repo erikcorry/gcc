@@ -2760,6 +2760,75 @@ fructus_expand_word_shift (rtx *operands, enum rtx_code code)
   return true;
 }
 
+/* ==========================================================================
+   1 << n wider than a word
+
+   A variable count went to __ashlsi3 or __ashldi3, a loop in a libcall, for
+   what is one bit in one word.  The bit is 1 << n in a word - the machine's
+   shift reads the low four bits of the count - and the rest of the count's
+   bits say which word it is in: bit 4 for a 32-bit value, bits 4 and 5 for a
+   64-bit one.  Each of those becomes a mask, all ones or all zeros, by
+   shifting it to the top and arithmetically back down, and the bit is split
+   by them with an `and' and an `xor': the half the mask keeps, and the other
+   half the rest.  Five instructions for 32 bits, eleven for 64.
+
+   As SHIFT_COUNT_TRUNCATED promises, the count is taken modulo the width.
+   ========================================================================== */
+
+/* -(bit B of N): N's bit B to the top, and arithmetically back.  */
+
+static rtx
+fructus_count_bit_mask (rtx n, int b)
+{
+  rtx t = gen_reg_rtx (HImode), m = gen_reg_rtx (HImode);
+  emit_insn (gen_ashlhi3 (t, n, GEN_INT (15 - b)));
+  emit_insn (gen_ashrhi3 (m, t, GEN_INT (15)));
+  return m;
+}
+
+/* X split by mask M into the word M keeps, HI, and the other, LO.  */
+
+static void
+fructus_split_bit (rtx hi, rtx lo, rtx x, rtx m)
+{
+  emit_insn (gen_andhi3 (hi, x, m));
+  emit_insn (gen_xorhi3 (lo, x, hi));
+}
+
+bool
+fructus_expand_one_bit (rtx *operands)
+{
+  machine_mode mode = GET_MODE (operands[0]);
+  if (operands[1] != const1_rtx || CONST_INT_P (operands[2]))
+    return false;
+
+  rtx n = force_reg (HImode, operands[2]);
+  rtx bit = gen_reg_rtx (HImode);
+  emit_insn (gen_ashlhi3 (bit, force_reg (HImode, const1_rtx), n));
+
+  rtx w[4];
+  for (int i = 0; i < GET_MODE_SIZE (mode) / UNITS_PER_WORD; i++)
+    w[i] = gen_reg_rtx (HImode);
+
+  rtx m4 = fructus_count_bit_mask (n, 4);
+  if (mode == SImode)
+    fructus_split_bit (w[1], w[0], bit, m4);
+  else
+    {
+      rtx upper = gen_reg_rtx (HImode), lower = gen_reg_rtx (HImode);
+      fructus_split_bit (upper, lower, bit, fructus_count_bit_mask (n, 5));
+      fructus_split_bit (w[3], w[2], upper, m4);
+      fructus_split_bit (w[1], w[0], lower, m4);
+    }
+
+  rtx dst = operands[0];
+  emit_clobber (dst);
+  for (int i = 0; i < GET_MODE_SIZE (mode) / UNITS_PER_WORD; i++)
+    emit_move_insn (simplify_gen_subreg (HImode, dst, mode,
+					 i * UNITS_PER_WORD), w[i]);
+  return true;
+}
+
 /* (x << 8) | (y >> 8) into DST, as *funnel8_ior in fructus.md matches it:
    a word of a 32-bit rotate by 8 or 24.  */
 

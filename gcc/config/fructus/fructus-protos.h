@@ -60,6 +60,7 @@ extern align_flags fructus_label_align (rtx_insn *);
 
 extern bool fructus_expand_move (rtx *, machine_mode);
 extern bool fructus_expand_word_shift (rtx *, enum rtx_code);
+extern bool fructus_expand_one_bit (rtx *);
 extern rtx fructus_gen_funnel8 (rtx, rtx, rtx);
 extern void fructus_expand_widen_mult (rtx *, bool);
 extern void fructus_expand_mulhi3_libcall (rtx *);

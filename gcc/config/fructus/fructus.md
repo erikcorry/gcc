@@ -322,13 +322,30 @@
 ;; A 64-bit shift by 16, 32 or 48 is register moves, which GCC does not find
 ;; on its own: it expands a two-word shift inline and calls a libcall for a
 ;; four-word one.  Any other count still goes to the libcall, by failing.
+;;
+;; And 1 << n, a single bit, is a word's shift and a mask a word, with no
+;; branch: fructus_expand_one_bit.  The 1 has to reach the expander as a
+;; constant, so operand 1 is not forced into a register.
 (define_expand "<shift_name>di3"
   [(set (match_operand:DI 0 "register_operand")
-	(shift:DI (match_operand:DI 1 "register_operand")
+	(shift:DI (match_operand:DI 1 "nonmemory_operand")
 		  (match_operand:HI 2 "nonmemory_operand")))]
   ""
 {
-  if (!fructus_expand_word_shift (operands, <CODE>))
+  if (!(<CODE> == ASHIFT && fructus_expand_one_bit (operands))
+      && !fructus_expand_word_shift (operands, <CODE>))
+    FAIL;
+  DONE;
+})
+
+;; GCC expands any other 32-bit shift itself, inline or by the libcall.
+(define_expand "ashlsi3"
+  [(set (match_operand:SI 0 "register_operand")
+	(ashift:SI (match_operand:SI 1 "nonmemory_operand")
+		   (match_operand:HI 2 "nonmemory_operand")))]
+  ""
+{
+  if (!fructus_expand_one_bit (operands))
     FAIL;
   DONE;
 })
