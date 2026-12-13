@@ -270,6 +270,7 @@ static bool arm_allocate_stack_slots_for_args (void);
 static bool arm_warn_func_return (tree);
 static tree arm_promoted_type (const_tree t);
 static bool arm_scalar_mode_supported_p (scalar_mode);
+static bool arm_libgcc_floating_mode_supported_p (scalar_float_mode);
 static bool arm_frame_pointer_required (void);
 static bool arm_can_eliminate (const int, const int);
 static void arm_asm_trampoline_template (FILE *);
@@ -725,6 +726,10 @@ static const scoped_attribute_specs *const arm_attribute_table[] =
 
 #undef TARGET_SCALAR_MODE_SUPPORTED_P
 #define TARGET_SCALAR_MODE_SUPPORTED_P arm_scalar_mode_supported_p
+
+#undef TARGET_LIBGCC_FLOATING_MODE_SUPPORTED_P
+#define TARGET_LIBGCC_FLOATING_MODE_SUPPORTED_P \
+  arm_libgcc_floating_mode_supported_p
 
 #undef TARGET_COMPUTE_FRAME_LAYOUT
 #define TARGET_COMPUTE_FRAME_LAYOUT arm_compute_frame_layout
@@ -15215,11 +15220,13 @@ gen_stm_seq (rtx *operands, int nops)
    preceded by constant loads into an STM instruction.  OPERANDS are the
    operands found by the peephole matcher; NOPS indicates how many
    separate stores we are trying to combine; there are 2 * NOPS
-   instructions in the peephole.
+   instructions in the peephole.  If UNIQUE_REGS is true, then the
+   pattern is only valid if all the registers used for holding the constants
+   are unique.
    Returns true iff we could generate a new instruction.  */
 
 bool
-gen_const_stm_seq (rtx *operands, int nops)
+gen_const_stm_seq (rtx *operands, int nops, bool unique_regs)
 {
   int regs[MAX_LDM_STM_OPS], sorted_regs[MAX_LDM_STM_OPS];
   int reg_order[MAX_LDM_STM_OPS], mem_order[MAX_LDM_STM_OPS];
@@ -15244,13 +15251,16 @@ gen_const_stm_seq (rtx *operands, int nops)
   memcpy (orig_reg_rtxs, reg_rtxs, sizeof orig_reg_rtxs);
 
   /* If the same register is used more than once, try to find a free
-     register.  */
+     register.  If UNIQUE_REGS is true, test for that as well, since
+     that indicates an invalid sequence has been matched.  */
   CLEAR_HARD_REG_SET (allocated);
   for (i = 0; i < nops; i++)
     {
       for (j = i + 1; j < nops; j++)
 	if (regs[i] == regs[j])
 	  {
+	    if (unique_regs)
+	      return false;
 	    rtx t = peep2_find_free_register (0, nops * 2,
 					      TARGET_THUMB1 ? "l" : "r",
 					      SImode, &allocated);
@@ -25804,8 +25814,9 @@ arm_hard_regno_mode_ok (unsigned int regno, machine_mode mode)
 
   /* We allow almost any value to be stored in the general registers.
      Restrict doubleword quantities to even register pairs in ARM state
-     so that we can use ldrd. The same restriction applies for MVE
-     in order to support Armv8.1-M Mainline instructions.
+     so that we can use ldrd.  Thumb-2 has no such requirement;
+     instructions that need an even register pair enforce it through
+     their operand constraints instead.
      Do not allow very large Neon structure  opaque modes in general
      registers; they would use too many.  */
   if (regno <= LAST_ARM_REGNUM)
@@ -25813,11 +25824,10 @@ arm_hard_regno_mode_ok (unsigned int regno, machine_mode mode)
       if (ARM_NUM_REGS (mode) > 4)
 	return false;
 
-      if (TARGET_THUMB2 && !(TARGET_HAVE_MVE || TARGET_CDE))
+      if (TARGET_THUMB2)
 	return true;
 
-      return !((TARGET_LDRD || TARGET_CDE)
-	       && GET_MODE_SIZE (mode) > 4 && (regno & 1) != 0);
+      return !TARGET_LDRD || GET_MODE_SIZE (mode) <= 4 || (regno & 1) == 0;
     }
 
   if (regno == FRAME_POINTER_REGNUM
@@ -26021,6 +26031,20 @@ arm_scalar_mode_supported_p (scalar_mode mode)
     return true;
   else
     return default_scalar_mode_supported_p (mode);
+}
+
+/* Implement TARGET_LIBGCC_FLOATING_MODE_SUPPORTED_P.  HFmode is only
+   supported with the IEEE fp16 format, as that is the format libgcc's
+   HFmode routines are built with.  Other modes are handled by the
+   default implementation.  */
+
+static bool
+arm_libgcc_floating_mode_supported_p (scalar_float_mode mode)
+{
+  if (mode == HFmode)
+    return (arm_fp16_format == ARM_FP16_FORMAT_IEEE);
+  else
+    return default_libgcc_floating_mode_supported_p (mode);
 }
 
 /* Set the value of FLT_EVAL_METHOD.
@@ -30745,7 +30769,8 @@ arm_builtin_support_vector_misalignment (machine_mode mode,
 					 bool is_packed,
 					 bool is_gather_scatter)
 {
-  if (TARGET_NEON && !BYTES_BIG_ENDIAN && unaligned_access)
+  if (TARGET_NEON && !BYTES_BIG_ENDIAN && unaligned_access
+      && VECTOR_MODE_P (mode))
     {
       HOST_WIDE_INT align = GET_MODE_UNIT_SIZE (mode);
 
@@ -36071,7 +36096,20 @@ arm_noce_conversion_profitable_p (rtx_insn *seq, struct noce_if_info *if_info)
   if (arm_is_vsel_fp_insn (seq))
     return true;
 
-  return false;
+  /* Keep the PR116444 restriction for conditional sequences, but use
+     normal profitability checks when the conditional has disappeared.  */
+  subrtx_iterator::array_type array;
+  for (rtx_insn *insn = seq; insn; insn = NEXT_INSN (insn))
+    {
+      if (!NONDEBUG_INSN_P (insn))
+	continue;
+
+      FOR_EACH_SUBRTX (iter, array, PATTERN (insn), ALL)
+	if (GET_CODE (*iter) == IF_THEN_ELSE)
+	  return false;
+    }
+
+  return default_noce_conversion_profitable_p (seq, if_info);
 }
 
 /* Output assembly to read the thread pointer from the appropriate TPIDR

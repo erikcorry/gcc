@@ -1452,7 +1452,7 @@ store_split_bit_field (rtx op0, opt_scalar_int_mode op0_mode,
 	  if (CONST_INT_P (value))
 	    part = GEN_INT (((unsigned HOST_WIDE_INT) (INTVAL (value))
 			     >> (bitsize - bitsdone - thissize))
-			    & ((HOST_WIDE_INT_1 << thissize) - 1));
+			    & ((HOST_WIDE_INT_1U << thissize) - 1));
           /* Likewise, but the source is little-endian.  */
           else if (reverse)
 	    part = extract_fixed_bit_field (word_mode, value, value_mode,
@@ -1474,7 +1474,7 @@ store_split_bit_field (rtx op0, opt_scalar_int_mode op0_mode,
 	  if (CONST_INT_P (value))
 	    part = GEN_INT (((unsigned HOST_WIDE_INT) (INTVAL (value))
 			     >> bitsdone)
-			    & ((HOST_WIDE_INT_1 << thissize) - 1));
+			    & ((HOST_WIDE_INT_1U << thissize) - 1));
 	  /* Likewise, but the source is big-endian.  */
           else if (reverse)
 	    part = extract_fixed_bit_field (word_mode, value, value_mode,
@@ -3548,7 +3548,9 @@ expand_mult (machine_mode mode, rtx op0, rtx op1, rtx target,
       else if (CONST_DOUBLE_AS_INT_P (scalar_op1))
 #endif
 	{
-	  int shift = wi::exact_log2 (rtx_mode_t (scalar_op1, mode));
+	  machine_mode scalar_mode = VECTOR_MODE_P (mode)
+				     ? GET_MODE_INNER (mode) : mode;
+	  int shift = wi::exact_log2 (rtx_mode_t (scalar_op1, scalar_mode));
 	  /* Perfect power of 2 (other than 1, which is handled above).  */
 	  if (shift > 0)
 	    return expand_shift (LSHIFT_EXPR, mode, op0,

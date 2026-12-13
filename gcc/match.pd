@@ -2247,14 +2247,23 @@ DEFINE_INT_AND_FLOAT_ROUND_FN (RINT)
 
 #if GIMPLE
  /* Fold ((x + y) >> 1 into IFN_AVG_FLOOR (x, y) if x and y are vectors in
-    which each element is known to have at least one leading zero bit.  */
+    which x + y cannot wrap: each element is known to have at least one
+    leading zero bit, or two if the type is signed and its overflow is
+    defined, since the sum of two nonnegative values can then wrap to a
+    negative one.  */
 (simplify
  (rshift (plus:cs @0 @1) integer_onep)
  (if (VECTOR_TYPE_P (type)
-      && direct_internal_fn_supported_p (IFN_AVG_FLOOR, type, OPTIMIZE_FOR_BOTH)
-      && wi::clz (get_nonzero_bits (@0)) > 0
-      && wi::clz (get_nonzero_bits (@1)) > 0)
-  (IFN_AVG_FLOOR @0 @1)))
+      && direct_internal_fn_supported_p (IFN_AVG_FLOOR, type,
+					 OPTIMIZE_FOR_BOTH))
+  (with
+   {
+     int min_clz = (TYPE_UNSIGNED (type) || TYPE_OVERFLOW_UNDEFINED (type)
+		    ? 1 : 2);
+   }
+   (if (wi::clz (get_nonzero_bits (@0)) >= min_clz
+	&& wi::clz (get_nonzero_bits (@1)) >= min_clz)
+    (IFN_AVG_FLOOR @0 @1)))))
 #endif
 
 /* Try to fold (type) X op CST -> (type) (X op ((type-x) CST))
@@ -3259,14 +3268,13 @@ DEFINE_INT_AND_FLOAT_ROUND_FN (RINT)
    (if (ptr_difference_const (@0, @1, &diff))
     (minus { build_int_cst_type (type, diff); } (convert @2)))))
 
-/* Canonicalize (T *)(ptr - ptr-cst) to &MEM[ptr + -ptr-cst].  */
+/* Canonicalize (T *)(ptr - ptr-cst) to (T *)ptr + -ptr-cst.  */
 (simplify
  (convert (pointer_diff @0 INTEGER_CST@1))
  (if (POINTER_TYPE_P (type))
-  { build_fold_addr_expr_with_type
-      (build2 (MEM_REF, char_type_node, @0,
-	       wide_int_to_tree (ptr_type_node, wi::neg (wi::to_wide (@1)))),
-	       type); }))
+  (pointer_plus
+   (convert @0) { wide_int_to_tree (sizetype,
+				    wi::neg (wi::to_wide (@1))); })))
 
 /* If arg0 is derived from the address of an object or function, we may
    be able to fold this expression using the object or function's
@@ -3634,7 +3642,9 @@ DEFINE_INT_AND_FLOAT_ROUND_FN (RINT)
 			(bit_xor:c @0 INTEGER_CST@3)) integer_zerop)
 	 (signed_integer_sat_val @0)
 	 @2)
-  (if (wi::bit_and (wi::to_wide (@1), wi::to_wide (@3)) == 0)))
+  /* (X ^ C3) < 0 has to test that X has the sign of IMM, so C3 and IMM
+     need opposite signs.  The source form above has C3 == ~IMM.  */
+  (if (tree_int_cst_sign_bit (@1) != tree_int_cst_sign_bit (@3))))
 
 (match (signed_integer_sat_add @0 @1)
   /* T SUM = (T)((UT)X + (UT)-1);
@@ -7597,9 +7607,11 @@ DEFINE_INT_AND_FLOAT_ROUND_FN (RINT)
  (ltgt @0 @0)
  (if (!flag_trapping_math || !tree_expr_maybe_nan_p (@0))
   { constant_boolean_node (false, type); }))
+/* LTGT raises an exception for a quiet NaN, ORDERED and NE do not.  */
 (simplify
  (bit_and:c (ordered @0 @1) (ne @0 @1))
- (ltgt @0 @1))
+ (if (!flag_trapping_math || !HONOR_NANS (@0))
+  (ltgt @0 @1)))
 
 /* x == ~x -> false */
 /* x != ~x -> true */
@@ -10355,14 +10367,14 @@ DEFINE_INT_AND_FLOAT_ROUND_FN (RINT)
    (IFN_COND_FNMA @3 @0 @1 @2 @4))
   (simplify
    (fmas @3 @0 @1 (negate @2) @4)
-   (IFN_COND_FMS @0 @1 @2 @4))
+   (IFN_COND_FMS @3 @0 @1 @2 @4))
   (simplify
    (fmas:c @3 (negate @0) @1 (negate @2) @4)
    (IFN_COND_FNMS @3 @0 @1 @2 @4))
   (simplify
    (negate (fmas@3 @4 @0 @1 @2 @5))
    (if (!HONOR_SIGN_DEPENDENT_ROUNDING (type) && single_use (@3))
-    (IFN_COND_FNMS @4 @0 @1 @2 @5))))
+    (IFN_COND_FNMS @4 @0 @1 @2 (negate @5)))))
 
  (simplify
   (IFN_COND_FMS:c @3 (negate @0) @1 @2 @4)
@@ -10374,9 +10386,9 @@ DEFINE_INT_AND_FLOAT_ROUND_FN (RINT)
   (IFN_COND_FMS:c @3 (negate @0) @1 (negate @2) @4)
   (IFN_COND_FNMA @3 @0 @1 @2 @4))
  (simplify
-  (negate (IFN_FMS@3 @4 @0 @1 @2 @5))
+  (negate (IFN_COND_FMS@3 @4 @0 @1 @2 @5))
    (if (!HONOR_SIGN_DEPENDENT_ROUNDING (type) && single_use (@3))
-    (IFN_COND_FNMA @4 @0 @1 @2 @5)))
+    (IFN_COND_FNMA @4 @0 @1 @2 (negate @5))))
 
  (simplify
   (IFN_COND_FNMA:c @3 (negate @0) @1 @2 @4)
@@ -10390,7 +10402,7 @@ DEFINE_INT_AND_FLOAT_ROUND_FN (RINT)
  (simplify
   (negate (IFN_COND_FNMA@3 @4 @0 @1 @2 @5))
   (if (!HONOR_SIGN_DEPENDENT_ROUNDING (type) && single_use (@3))
-   (IFN_COND_FMS @4 @0 @1 @2 @5)))
+   (IFN_COND_FMS @4 @0 @1 @2 (negate @5))))
 
  (simplify
   (IFN_COND_FNMS:c @3 (negate @0) @1 @2 @4)
@@ -10404,7 +10416,7 @@ DEFINE_INT_AND_FLOAT_ROUND_FN (RINT)
  (simplify
   (negate (IFN_COND_FNMS@3 @4 @0 @1 @2 @5))
   (if (!HONOR_SIGN_DEPENDENT_ROUNDING (type) && single_use (@3))
-   (IFN_COND_FMA @4 @0 @1 @2 @5))))
+   (IFN_COND_FMA @4 @0 @1 @2 (negate @5)))))
 
 /* CLZ simplifications.  */
 (for clz (CLZ)
@@ -11798,7 +11810,12 @@ and,
 	       ? (!can_vec_perm_const_p (result_mode, op_mode, sel0, true)
 		  || !can_vec_perm_const_p (result_mode, op_mode, sel1, true))
 	       : !can_vec_perm_const_p (result_mode, op_mode, sel1, true)))
-	 op0 = vec_perm_indices_to_tree (TREE_TYPE (@5), sel2);
+	 /* Give the new mask ssizetype elements, as the vectorizer does:
+	    the element type of VCST1 can be too narrow to index both a
+	    and b.  */
+	 op0
+	   = vec_perm_indices_to_tree (build_vector_type (ssizetype, nelts),
+				       sel2);
      }
      (if (op0)
       (view_convert (vec_perm @2 @3 { op0; }))))))))
@@ -11862,7 +11879,12 @@ and,
 		 ? (!can_vec_perm_const_p (result_mode, op_mode, sel0, true)
 		    || !can_vec_perm_const_p (result_mode, op_mode, sel1, true))
 		 : !can_vec_perm_const_p (result_mode, op_mode, sel1, true)))
-	   op0 = vec_perm_indices_to_tree (TREE_TYPE (@4), sel2);
+	   /* Give the new mask ssizetype elements, as the vectorizer does:
+	      the element type of d's mask can be too narrow to index both
+	      inputs.  */
+	   op0
+	     = vec_perm_indices_to_tree (build_vector_type (ssizetype, nelts),
+					 sel2);
        }
        (if (op0)
 	(switch
@@ -11923,7 +11945,12 @@ and,
 		 ? (!can_vec_perm_const_p (result_mode, op_mode, sel0, true)
 		    || !can_vec_perm_const_p (result_mode, op_mode, sel1, true))
 		 : !can_vec_perm_const_p (result_mode, op_mode, sel1, true)))
-	   op0 = vec_perm_indices_to_tree (TREE_TYPE (@4), sel2);
+	   /* Give the new mask ssizetype elements, as the vectorizer does:
+	      the element type of d's mask can be too narrow to index both
+	      inputs.  */
+	   op0
+	     = vec_perm_indices_to_tree (build_vector_type (ssizetype, nelts),
+					 sel2);
        }
        (if (op0)
 	(switch
@@ -11995,7 +12022,7 @@ and,
   (if ((INTEGRAL_TYPE_P (type)
        || (!flag_trapping_math && SCALAR_FLOAT_TYPE_P (type)))
        && ((INTEGRAL_TYPE_P (TREE_TYPE (@2))
-	    && INTEGRAL_TYPE_P (TREE_TYPE (@3)))
+	    && tree_nop_conversion_p (TREE_TYPE (@2), TREE_TYPE (@3)))
 	   || (SCALAR_FLOAT_TYPE_P (TREE_TYPE (@2))
 	       && types_match (TREE_TYPE (@2), TREE_TYPE (@3))))
        && !operand_equal_p (TYPE_SIZE (type), TYPE_SIZE (TREE_TYPE (@0)))
@@ -12260,8 +12287,7 @@ and,
    (if (type_has_mode_precision_p (type)
 	&& tree_fits_uhwi_p (@1)
 	&& tree_fits_uhwi_p (@3)
-	&& tree_fits_uhwi_p (@4)
-	&& ((~((HOST_WIDE_INT_1U << tree_to_uhwi (@1)) - 1)) & tree_to_uhwi (@4)) == 0
+	&& (wi::mask (tree_to_uhwi (@1), true, TYPE_PRECISION (type)) & wi::to_wide (@4)) == 0
         && (tree_to_uhwi (@1) + tree_to_uhwi (@3)) == TYPE_PRECISION (type)
         && TYPE_UNSIGNED (type)
         && @0 == @2)
@@ -12274,9 +12300,8 @@ and,
 	     (rshift @3 INTEGER_CST@4))
    (if (type_has_mode_precision_p (type)
 	&& tree_fits_uhwi_p (@1)
-	&& tree_fits_uhwi_p (@2)
 	&& tree_fits_uhwi_p (@4)
-	&& (((((HOST_WIDE_INT_1U << tree_to_uhwi (@1)) - 1)) & tree_to_uhwi (@2)) == 0)
+	&& ((wi::mask (tree_to_uhwi (@1), false, TYPE_PRECISION (type)) & wi::to_wide (@2)) == 0)
         && (tree_to_uhwi (@1) + tree_to_uhwi (@4)) == TYPE_PRECISION (type)
         && TYPE_UNSIGNED (type)
         && @0 == @3)

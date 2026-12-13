@@ -6177,40 +6177,31 @@ proc add_options_for_arm_fp16_alternative { flags } {
 # ARM only.
 
 proc check_effective_target_arm_fp16_ok_nocache { } {
+    if { ![istarget arm*-*-*] } {
+	return 0
+    }
     global et_arm_fp16_flags
     set et_arm_fp16_flags ""
-    if { ! [check_effective_target_arm32] } {
-	return 0;
-    }
-    if [check-flags \
-	    [list "" { *-*-* } { "-mfpu=*" } \
-		 { "-mfpu=*fp16*" "-mfpu=*fpv[4-9]*" \
-		       "-mfpu=*fpv[1-9][0-9]*" "-mfpu=*fp-armv8*" } ]] {
-	# Multilib flags would override -mfpu.
-	return 0
-    }
-    if [check-flags [list "" { *-*-* } { "-mfloat-abi=soft" } { "" } ]] {
-	# Must generate floating-point instructions.
-	return 0
-    }
-    if [check_effective_target_arm_hf_eabi] {
-	# Use existing float-abi and force an fpu which supports fp16
-	set et_arm_fp16_flags "-mfpu=vfpv4"
-	return 1;
-    }
-    if [check-flags [list "" { *-*-* } { "-mfpu=*" } { "" } ]] {
-	# The existing -mfpu value is OK; use it, but add softfp.
-	set et_arm_fp16_flags "-mfloat-abi=softfp"
-	return 1;
-    }
-    # Add -mfpu for a VFP fp16 variant since there is no preprocessor
-    # macro to check for this support.
-    set flags "-mfpu=vfpv4 -mfloat-abi=softfp"
-    if { [check_no_compiler_messages_nocache arm_fp16_ok assembly {
-	int dummy;
-    } "$flags"] } {
-	set et_arm_fp16_flags "$flags"
-	return 1
+    foreach flags {
+	""
+	"-mfloat-abi=softfp"
+	"-mfpu=auto"
+	"-mfloat-abi=softfp -mfpu=auto"
+	"-mfpu=vfpv4"
+	"-mfloat-abi=softfp -mfpu=vfpv4"
+    } {
+	if { [check_no_compiler_messages_nocache arm_fp16_ok assembly {
+	    #ifndef __ARM_FP
+	    #error __ARM_FP not defined
+	    #endif
+	    #if ((__ARM_FP & 2) == 0)
+	    #error __ARM_FP indicates that half-precision floating point is not supported
+	    #endif
+	    int dummy;
+	} "$flags"] } {
+	    set et_arm_fp16_flags "$flags"
+	    return 1
+	}
     }
 
     return 0
@@ -6894,7 +6885,7 @@ proc check_effective_target_arm_v8_1m_mve_fp_ok_nocache { } {
 	    #error "MVE intrinsics are not supported in Big-Endian mode."
 	    #endif
 	} "$flags -mthumb"] } {
-	    set et_arm_v8_1m_mve_fp_flags "$flags -mthumb --save-temps"
+	    set et_arm_v8_1m_mve_fp_flags "$flags -mthumb"
 	    return 1
 	}
     }
@@ -7116,7 +7107,7 @@ proc check_effective_target_arm_v8_1m_mve_ok_nocache { } {
 	    #endif
 	    #include <arm_mve.h>
 	} "$flags -mthumb"] } {
-	    set et_arm_v8_1m_mve_flags "$flags -mthumb --save-temps"
+	    set et_arm_v8_1m_mve_flags "$flags -mthumb"
 	    return 1
 	}
     }
@@ -7187,7 +7178,7 @@ proc check_effective_target_arm_v8_1m_mve_nofp_ok_nocache { } {
 	    #endif
 	    #include <arm_mve.h>
 	} "$flags -mthumb"] } {
-	    set et_arm_v8_1m_mve_nofp_flags "$flags -mthumb --save-temps"
+	    set et_arm_v8_1m_mve_nofp_flags "$flags -mthumb"
 	    return 1
 	}
     }
@@ -7817,6 +7808,17 @@ proc check_effective_target_arm_eabi { } {
 	#error not EABI
 	#else
 	int dummy;
+	#endif
+    }]
+}
+
+# Return 1 if this is a target that uses the Arm EABI unwinding table format.
+# Most Arm EABI targets do this, as does the TIC6X port.
+proc check_effective_target_arm_eabi_eh { } {
+    return [check_no_compiler_messages arm_eabi_eh object {
+	#include <unwind.h>
+	#if !defined (__ARM_EABI_UNWINDER__) || defined (__ARM_DWARF_EH__)
+	#error Not using the Arm EABI unwinder
 	#endif
     }]
 }
@@ -11165,6 +11167,19 @@ proc check_effective_target_cfi { } {
 	#error unsupported
 	#endif
     } ""]
+}
+
+# Return 1 if GCC was configured with checking enabled, i.e. if
+# "-Q --help=common" shows -fchecking as enabled by default.
+
+proc check_effective_target_checking { } {
+    global tool
+
+    return [check_cached_effective_target checking {
+	set options [list "additional_flags=-Q --help=common"]
+	set output [${tool}_target_compile "" "" "none" $options]
+	regexp -line {^\s*-fchecking\s+\[enabled\]} $output
+    }]
 }
 
 # Return 1 if the target provides the D runtime.

@@ -6715,7 +6715,7 @@ resolve_variable (gfc_expr *e)
     {
       gfc_ref *ref;
       for (ref = e->ref; ref; ref = ref->next)
-	if (ref->type == REF_SUBSTRING)
+	if (ref->type == REF_SUBSTRING || ref->type == REF_INQUIRY)
 	  break;
       if (ref == NULL)
 	e->ts = sym->ts;
@@ -10742,6 +10742,16 @@ resolve_assoc_var (gfc_symbol* sym, bool resolve_target)
 			   && !gfc_has_vector_subscript (target))
 			  || gfc_is_ptr_fcn (target));
 
+  /* A type parameter inquiry is not a variable.  */
+  if (sym->assoc->variable && target->expr_type == EXPR_VARIABLE)
+    for (gfc_ref *ref = target->ref; ref; ref = ref->next)
+      if (ref->type == REF_INQUIRY
+	  && (ref->u.i == INQUIRY_LEN || ref->u.i == INQUIRY_KIND))
+	{
+	  sym->assoc->variable = false;
+	  break;
+	}
+
   /* Finally resolve if this is an array or not.  */
   if (target->expr_type == EXPR_FUNCTION && target->rank == 0
       && (sym->ts.type == BT_CLASS || sym->ts.type == BT_DERIVED))
@@ -12006,7 +12016,7 @@ resolve_team_argument (gfc_expr *team)
     }
 }
 
-static void
+static bool
 resolve_scalar_variable_as_arg (const char *name, bt exp_type, int exp_kind,
 				gfc_expr *e)
 {
@@ -12014,18 +12024,25 @@ resolve_scalar_variable_as_arg (const char *name, bt exp_type, int exp_kind,
   if (e
       && (e->ts.type != exp_type || e->ts.kind < exp_kind || e->rank != 0
 	  || e->expr_type != EXPR_VARIABLE))
-    gfc_error ("%s argument at %L must be a scalar %s variable of at least "
-	       "kind %d", name, &e->where, gfc_basic_typename (exp_type),
-	       exp_kind);
+    {
+      gfc_error ("%s argument at %L must be a scalar %s variable of at least "
+		 "kind %d", name, &e->where, gfc_basic_typename (exp_type),
+		 exp_kind);
+      return false;
+    }
+  return true;
 }
 
-void
+bool
 gfc_resolve_sync_stat (struct sync_stat *sync_stat)
 {
-  resolve_scalar_variable_as_arg ("STAT=", BT_INTEGER, 2, sync_stat->stat);
-  resolve_scalar_variable_as_arg ("ERRMSG=", BT_CHARACTER,
-				  gfc_default_character_kind,
-				  sync_stat->errmsg);
+  if (!resolve_scalar_variable_as_arg ("STAT=", BT_INTEGER, 2, sync_stat->stat))
+    return false;
+  if (!resolve_scalar_variable_as_arg ("ERRMSG=", BT_CHARACTER,
+				       gfc_default_character_kind,
+				       sync_stat->errmsg))
+    return false;
+  return true;
 }
 
 static void

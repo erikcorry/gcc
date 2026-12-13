@@ -3625,7 +3625,6 @@ riscv_legitimize_poly_move (machine_mode mode, rtx dest, rtx tmp, rtx src)
   HOST_WIDE_INT offset = value.coeffs[0];
   HOST_WIDE_INT factor = value.coeffs[1];
   int vlenb = BYTES_PER_RISCV_VECTOR.coeffs[1];
-  int div_factor = 0;
   /* Calculate (const_poly_int:MODE [m, n]) using scalar instructions.
      For any (const_poly_int:MODE [m, n]), the calculation formula is as
      follows.
@@ -3653,28 +3652,19 @@ riscv_legitimize_poly_move (machine_mode mode, rtx dest, rtx tmp, rtx src)
       riscv_emit_move (dest, GEN_INT (value.to_constant ()));
       return;
     }
-  else
-    {
-      int max_power = exact_log2 (MAX_POLY_VARIANT);
-      for (int i = 0; i <= max_power; i++)
-	{
-	  int possible_div_factor = 1 << i;
-	  if (factor % (vlenb / possible_div_factor) == 0)
-	    {
-	      div_factor = possible_div_factor;
-	      break;
-	    }
-	}
-      gcc_assert (div_factor != 0);
-    }
 
-  if (div_factor != 1)
-    riscv_expand_op (LSHIFTRT, mode, tmp, tmp,
-		     gen_int_mode (exact_log2 (div_factor), QImode));
+  /* Determine how far we need to shift VLENB until FACTOR is an
+     integer multiple of it.  As VLENB is a power of two, this works.  */
+  int shift = ctz_hwi (vlenb) - ctz_hwi (factor);
+  if (shift <= 0)
+    shift = 0;
+
+  if (shift)
+    riscv_expand_op (LSHIFTRT, mode, tmp, tmp, gen_int_mode (shift, QImode));
 
   bool opt_seq
     = riscv_expand_mult_with_const_int (mode, dest, tmp,
-					factor / (vlenb / div_factor));
+					factor / (vlenb >> shift));
 
   /* Potentially try to optimize the sequence we've generated so far.
      Essentially when OPT_SEQ is true, we should have a simple reg->reg
@@ -9577,9 +9567,8 @@ riscv_v_adjust_scalable_frame (rtx target, poly_int64 offset, bool epilogue)
 	     very wrong) we tie the old and new stack pointer together.
 	     The tie will expand to nothing but the optimizers will not touch
 	     the instruction.  */
-	  insn = get_last_insn ();
 	  rtx stack_ptr_copy = gen_rtx_REG (Pmode, RISCV_STACK_CLASH_VECTOR_CFA_REGNUM);
-	  emit_move_insn (stack_ptr_copy, stack_pointer_rtx);
+	  insn = emit_move_insn (stack_ptr_copy, stack_pointer_rtx);
 	  riscv_emit_stack_tie (stack_ptr_copy);
 
 	  /* We want the CFA independent of the stack pointer for the
@@ -16541,6 +16530,38 @@ riscv_prefetch_offset_address_p (rtx x, machine_mode mode)
   return true;
 }
 
+/* Implement TARGET_UNSPEC_MAY_TRAP_P.  */
+
+static int
+riscv_unspec_may_trap_p (const_rtx x, unsigned flags)
+{
+  /* The default implementation catches things with an FP mode on the UNSPEC.
+     Thus we don't need to list all those.  We can focus on cases where the
+     UNSPEC has no mode or an integer/vector mode.  */
+  switch (XINT (x, 1))
+    {
+    case UNSPEC_LRINT:
+    case UNSPEC_ROUND:
+    case UNSPEC_FLOOR:
+    case UNSPEC_CEIL:
+    case UNSPEC_BTRUNC:
+    case UNSPEC_ROUNDEVEN:
+    case UNSPEC_NEARBYINT:
+    case UNSPEC_FLT_QUIET:
+    case UNSPEC_FLE_QUIET:
+    case UNSPEC_VFCVT:
+    case UNSPEC_UNSIGNED_VFCVT:
+      /* If FLAG_TRAPPING_MATH is active, then these potentially trap, otherwise
+	 fall into the default case.  */
+      if (flag_trapping_math)
+	return 1;
+    default:
+      break;
+    }
+
+  return default_unspec_may_trap_p (x, flags);
+}
+
 /* Initialize the GCC target structure.  */
 #undef TARGET_ASM_ALIGNED_HI_OP
 #define TARGET_ASM_ALIGNED_HI_OP "\t.half\t"
@@ -16959,6 +16980,9 @@ riscv_prefetch_offset_address_p (rtx x, machine_mode mode)
 #undef TARGET_GET_FUNCTION_VERSIONS_DISPATCHER
 #define TARGET_GET_FUNCTION_VERSIONS_DISPATCHER \
   riscv_get_function_versions_dispatcher
+
+#undef TARGET_UNSPEC_MAY_TRAP_P
+#define TARGET_UNSPEC_MAY_TRAP_P riscv_unspec_may_trap_p
 
 #undef TARGET_DOCUMENTATION_NAME
 #define TARGET_DOCUMENTATION_NAME "RISC-V"

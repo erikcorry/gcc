@@ -641,7 +641,9 @@ c_type_canonical (tree type)
 	  tree new_node = make_node (TREE_CODE (m));
 	  TYPE_NAME (new_node) = TYPE_NAME (m);
 	  SET_TYPE_STRUCTURAL_EQUALITY (new_node);
-	  new_node = qualify_type (new_node, m);
+	  new_node = c_build_qualified_type
+		       (new_node, TYPE_QUALS_NO_ADDR_SPACE_NO_ATOMIC (m)
+				  | ENCODE_QUAL_ADDR_SPACE (TYPE_ADDR_SPACE (m)));
 	  TREE_TYPE (f) = c_reconstruct_complex_type (TREE_TYPE (x),
 						      new_node);
 	}
@@ -2380,10 +2382,10 @@ function_to_pointer_conversion (location_t loc, tree exp)
 
   tree exp2 = build_unary_op (loc, ADDR_EXPR, exp, false);
 
-  /* If the function is defined and known to not require a non-local
+  /* If the function is known to not require a non-local
      context, make sure no trampoline is generated.  */
   if (TREE_CODE (exp) == FUNCTION_DECL
-      && DECL_INITIAL (exp) && !C_FUNC_NONLOCAL_CONTEXT (exp))
+      && !DECL_STATIC_CHAIN (exp))
    TREE_NO_TRAMPOLINE (exp2) = 1;
 
   return exp2;
@@ -2906,7 +2908,17 @@ default_conversion (tree exp)
     return convert (promoted_type, exp);
 
   if (INTEGRAL_TYPE_P (type))
-    return perform_integral_promotions (exp);
+    {
+      /* Avoid performing integral promotion of bit-precise integer
+	 type bit-field to its corresponding bit-precise integer if
+	 orig_exp is a cast to it to its underlying type.  */
+      if (orig_exp != exp
+	  && TREE_CODE (exp) == COMPONENT_REF
+	  && DECL_C_BIT_FIELD (TREE_OPERAND (exp, 1))
+	  && BITINT_TYPE_P (DECL_BIT_FIELD_TYPE (TREE_OPERAND (exp, 1))))
+	return perform_integral_promotions (orig_exp);
+      return perform_integral_promotions (exp);
+    }
 
   return exp;
 }
@@ -3805,8 +3817,12 @@ mark_decl_used (tree ref, bool address)
     DECL_NONLOCAL (ref) = 1;
 
   /* Nothing to do anymore.  */
-  if (!nonloc_p || C_FUNC_NONLOCAL_CONTEXT (current_function_decl))
+  if (!nonloc_p)
     return;
+
+  /* Even when this function is already marked as requiring a non-local
+     context we need to do the check because we may need to mark more
+     parents.  */
 
   /* Filter out the cases where referencing a non-local variable does not
      require a non-local context passed via the static chain.  */
@@ -3815,7 +3831,7 @@ mark_decl_used (tree ref, bool address)
       {
       case FUNCTION_DECL:
 	/* Use of another local function that requires no context is ok.  */
-	if (!C_FUNC_NONLOCAL_CONTEXT (ref) && DECL_INITIAL (ref))
+	if (!DECL_STATIC_CHAIN (ref) || ref == current_function_decl)
 	  return;
 	break;
       case VAR_DECL:
@@ -7646,7 +7662,12 @@ build_c_cast (location_t loc, tree type, tree expr)
     }
 
   /* Don't let a cast be an lvalue.  */
-  if (lvalue_p (value))
+  if (lvalue_p (value)
+      /* Also, don't let a cast be a bit-field of a bit-precise integer type,
+	 otherwise it could be incorrectly subject of integer promotions.  */
+      || (TREE_CODE (value) == COMPONENT_REF
+	  && DECL_C_BIT_FIELD (TREE_OPERAND (value, 1))
+	  && BITINT_TYPE_P (DECL_BIT_FIELD_TYPE (TREE_OPERAND (value, 1)))))
     value = non_lvalue_loc (loc, value);
 
   /* Don't allow the results of casting to floating-point or complex

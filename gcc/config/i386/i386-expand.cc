@@ -161,8 +161,13 @@ split_double_mode (machine_mode mode, rtx operands[],
 					 GET_MODE (op) == VOIDmode
 					 ? mode : GET_MODE (op), byte);
 	  /* simplify_gen_subreg will return NULL RTX for the
-	     high half of the paradoxical subreg. */
-	  hi_half[num] = tmp ? tmp : gen_reg_rtx (half_mode);
+	     high half of the paradoxical subreg.  */
+	  if (tmp)
+	    hi_half[num] = tmp;
+	  else if (can_create_pseudo_p ())
+	    hi_half[num] = gen_reg_rtx (half_mode);
+	  else
+	    hi_half[num] = CONST0_RTX (half_mode);
 	}
     }
 }
@@ -698,7 +703,14 @@ ix86_expand_vector_move (machine_mode mode, rtx operands[])
 	  && CONSTANT_POOL_ADDRESS_P (XEXP (op1, 0))))
     {
       rtx first = ix86_broadcast_from_constant (mode, op1);
-      if (first != nullptr)
+      /* Only broadcast floating-point constants when a broadcast instruction
+	 is available (AVX, or AVX2 for 16-bit elements), avoiding sequences
+	 such as movss + shufps.  For integer constants, guard broadcasting
+	 with TARGET_PREFER_BCST_FROM_INTEGER.  */
+      if (first != nullptr
+	  && (FLOAT_MODE_P (mode)
+	      ? (GET_MODE_UNIT_SIZE (mode) < 4 ? TARGET_AVX2 : TARGET_AVX)
+	      : TARGET_PREFER_BCST_FROM_INTEGER))
 	{
 	  /* Broadcast to XMM/YMM/ZMM register from an integer
 	     constant or scalar mem.  */
@@ -2812,6 +2824,18 @@ ix86_prepare_fp_compare_args (enum rtx_code code, rtx *pop0, rtx *pop1)
   machine_mode op_mode = GET_MODE (op0);
   bool is_sse = SSE_FLOAT_MODE_SSEMATH_OR_HFBF_P (op_mode);
 
+  /* vcomisbf16 sets the flags like comiss, so EQ and NE would need both
+     ZF and PF when NaNs are honored; compare them in SFmode instead.  */
+  if (op_mode == BFmode
+      && TARGET_AVX10_2
+      && (code == EQ || code == NE)
+      && HONOR_NANS (BFmode))
+    {
+      *pop0 = ix86_expand_fast_convert_bf_to_sf (op0);
+      *pop1 = ix86_expand_fast_convert_bf_to_sf (op1);
+      return ix86_prepare_fp_compare_args (code, pop0, pop1);
+    }
+
   if (op_mode == BFmode && (!TARGET_AVX10_2 || flag_trapping_math))
     {
       rtx op = gen_lowpart (HImode, op0);
@@ -2932,9 +2956,11 @@ ix86_expand_fp_compare (enum rtx_code code, rtx op0, rtx op1)
     {
     case IX86_FPCMP_COMI:
       tmp = gen_rtx_COMPARE (CCFPmode, op0, op1);
-      /* VCOMX/VUCOMX only have DF/SF/HF mode instructions.  */
+      /* VCOMX/VUCOMX only have DF/SF/HF mode instructions, and only
+	 help when NaNs are honored.  */
       if (TARGET_AVX10_2
 	  && (code == EQ || code == NE)
+	  && HONOR_NANS (op_mode)
 	  && (op_mode == HFmode || op_mode == SFmode || op_mode == DFmode))
 	tmp = gen_rtx_UNSPEC (CCFPmode, gen_rtvec (1, tmp), UNSPEC_OPTCOMX);
       /* We only have vcomisbf16, No vcomubf16 nor vcomxbf16 */
@@ -27067,14 +27093,17 @@ ix86_gen_ccmp_first (rtx_insn **prep_seq, rtx_insn **gen_seq,
     op_mode = GET_MODE (op1);
 
   /* We only supports following scalar comparisons that use just 1
-     instruction: DI/SI/HI/QI/XF/DF/SF/HF.
+     instruction: DI/SI/HI/QI/DF/SF/HF.
      Unordered/Ordered compare cannot be correctly identified by
-     ccmp so they are not supported.  */
+     ccmp so they are not supported.
+     x87 compares are not supported: ix86_fp_compare_code_to_integer
+     maps EQ/NE to ZF only for VCOMX, and reg-stack may swap the fcomi
+     operands, which is not valid for the integer code in the ccmp.
+     With -mfpmath=sse+387, SF/DF compares may still use fcomi.  */
   if (!(op_mode == DImode || op_mode == SImode
 	|| op_mode == HImode || op_mode == QImode
-	|| ((op_mode == XFmode || op_mode == DFmode || op_mode == SFmode)
-	    && (TARGET_80387
-		|| (SSE_FLOAT_MODE_P (op_mode) && TARGET_SSE_MATH)))
+	|| (SSE_FLOAT_MODE_P (op_mode) && TARGET_SSE_MATH
+	    && !TARGET_MIX_SSE_I387)
 	|| (op_mode == HFmode && TARGET_AVX512FP16))
       || code == ORDERED
       || code == UNORDERED)
@@ -27151,7 +27180,7 @@ ix86_gen_ccmp_next (rtx_insn **prep_seq, rtx_insn **gen_seq, rtx prev,
   int unsignedp = TYPE_UNSIGNED (TREE_TYPE (treeop0));
   insn_code icode;
   rtx_code prev_code;
-  struct expand_operand ops[5];
+  struct expand_operand ops[6];
   int dfv;
 
   /* Exit early for non integer modes to avoid O(n^2) part of expand_operands. */
@@ -27180,26 +27209,31 @@ ix86_gen_ccmp_next (rtx_insn **prep_seq, rtx_insn **gen_seq, rtx prev,
   dfv = ix86_get_flags_cc ((rtx_code) cmp_code);
 
   prev_code = GET_CODE (prev);
-  /* Fixup FP compare code here.  */
-  if (GET_MODE (XEXP (prev, 0)) == CCFPmode)
-    prev_code = ix86_fp_compare_code_to_integer (prev_code);
+  /* Keep the CC mode of the previous compare, except fixup FP compare
+     code to the integer one here.  */
+  rtx flags = XEXP (prev, 0);
+  if (GET_MODE (flags) == CCFPmode)
+    {
+      prev_code = ix86_fp_compare_code_to_integer (prev_code);
+      flags = gen_rtx_REG (CCmode, FLAGS_REG);
+    }
 
   if (bit_code != AND)
     prev_code = reverse_condition (prev_code);
   else
     dfv = (int)(dfv ^ 1);
 
-  prev = gen_rtx_fmt_ee (prev_code, VOIDmode, XEXP (prev, 0),
-			 const0_rtx);
+  prev = gen_rtx_fmt_ee (prev_code, VOIDmode, flags, const0_rtx);
 
   create_fixed_operand (&ops[0], target);
   create_fixed_operand (&ops[1], prev);
   create_fixed_operand (&ops[2], op0);
   create_fixed_operand (&ops[3], op1);
   create_fixed_operand (&ops[4], GEN_INT (dfv));
+  create_fixed_operand (&ops[5], flags);
 
   push_to_sequence (*gen_seq);
-  if (!maybe_expand_insn (icode, 5, ops))
+  if (!maybe_expand_insn (icode, 6, ops))
     {
       end_sequence ();
       return NULL_RTX;

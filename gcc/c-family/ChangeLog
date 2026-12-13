@@ -1,3 +1,23 @@
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-25  Jakub Jelinek  <jakub@redhat.com>
+
+	PR c/128184
+	* c-common.cc (atomic_bitint_fetch_using_cas_loop): For
+	__atomic_fetch_nand, __atomic_nand_fetch, __sync_fetch_and_nand
+	and __sync_nand_and_fetch use ~(*ptr & value) rather than
+	(~*ptr) & value.
+
+2026-09-13  Zhou Qiankang  <wszqkzqk@qq.com>
+
+	Backported from master:
+	2026-06-08  Zhou Qiankang  <wszqkzqk@qq.com>
+
+	PR c++/125642
+	* c-cppbuiltin.cc (c_cpp_builtins): Don't define __FRACT_FBIT__
+	in C++.
+
 2026-08-07  Release Manager
 
 	* GCC 16.2.0 released.

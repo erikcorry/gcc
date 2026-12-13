@@ -1,3 +1,1991 @@
+2026-12-11  John David Anglin  <danglin@gcc.gnu.org>
+
+	PR target/127142
+	* config/pa/pa.cc (pa_output_call): Emit delay slot instruction
+	before the call sequence if it mentions register %r1.
+	* config/pa/pa.md (in_call_delay): Disallow instructions that
+	mention register %r1.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-12-03  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR target/128913
+	* config/aarch64/aarch64.cc (aarch64_expand_sve_const_pred_trn):
+	Encode A and B with at least 2 * PERMUTE_SIZE patterns.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-12-01  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128919
+	* tree-ssa-strlen.cc (member_address_p): New function.
+	(get_maxbound): Use it to limit the narrowing to member addresses.
+	(get_range_strlen_dynamic): Pass SRC to get_maxbound instead of
+	the pointer of the strinfo.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-26  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR rtl-optimization/128885
+	* simplify-rtx.cc (simplify_context::simplify_truncation): Check
+	the AND mask against the narrowed shift directly.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-20  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128641
+	* tree-predcom.cc (refs_tbaa_equivalent_p): New.
+	(pcom_worker::determine_offset): Use it.
+	(pcom_worker::valid_initializer_p): Also require the initializer and
+	ROOT to be TBAA-equivalent.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-19  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128641
+	* tree-predcom.cc (pcom_worker::determine_offset): Also require
+	refs_same_for_tbaa_p in both directions for the two references.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-18  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128269
+	* gimple-ssa-sprintf.cc (format_character): Pass -1 as the negative
+	bound to get_int_range.  Check the maximum of the range in the ASCII
+	case.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-17  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128588
+	* gimple-if-to-switch.cc (find_conditions): Reject an IOR of
+	anti-ranges.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-17  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128580
+	* tree-chrec.cc (chrec_fold_multiply_poly_poly): Multiply
+	CHREC_RIGHT by the invariant chrec in the nested-loop cases.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-17  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128424
+	* tree-ssa-loop-unswitch.cc (find_unswitching_predicates_for_bb):
+	Reject conditions that may trap unless they are in the loop
+	header.  Do not hoist them out of enclosing loops.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-17  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128147
+	* tree-ssa-sink.cc (statement_sink_location): Do not sink
+	statements that may throw when !cfun->can_delete_dead_exceptions.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-17  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR target/128284
+	* config/aarch64/aarch64.md (aarch64_gcsss1): Add a memory clobber.
+	(aarch64_gcsss2): Likewise.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-03  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128406
+	* tree-ssa-forwprop.cc (simplify_vector_constructor): Do not splat
+	the element of a uniform vector if it is an SSA name that occurs in
+	an abnormal PHI.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-02  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128013
+	* tree-ssa-forwprop.cc (simplify_vector_constructor): Do not use
+	an SSA name that occurs in an abnormal PHI.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-08-19  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR target/126597
+	* config/aarch64/aarch64.cc (aarch64_expand_vec_perm_const_1): Swap
+	zero_op0_p and zero_op1_p along with the operands.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-08-04  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR middle-end/116815
+	* config/aarch64/aarch64.md
+	(*aarch64_plus_within_<optab><mode>3_<ovf_commutate>): Add a
+	clobber of CC_REGNUM.
+	(*aarch64_minus_within_<optab><mode>3): Likewise.
+
+2026-12-11  Richard Earnshaw  <rearnsha@arm.com>
+
+	Backported from master:
+	2026-12-10  Richard Earnshaw  <rearnsha@arm.com>
+
+	PR target/129436
+	* configure.ac: Disable EH-compatible garbage collection on platforms
+	using Arm EABI unwind tables.
+	* configure: Regenerate.
+
+2026-12-11  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-11-05  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	PR testsuite/124872
+	* doc/sourcebuild.texi: Document checking.
+
+2026-12-10  Robin Dapp  <robin.dapp@oss.qualcomm.com>
+
+	Backported from master:
+	2026-11-30  Robin Dapp  <robin.dapp@oss.qualcomm.com>
+
+	PR target/129054
+	* config/riscv/riscv.cc (riscv_legitimize_poly_move): Use ctz
+	instead of loop.
+	* config/riscv/riscv.h (MAX_POLY_VARIANT): Remove
+
+2026-12-09  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-12-03  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	PR target/124053
+	* config/arm/arm.cc (arm_libgcc_floating_mode_supported_p): New.
+	(TARGET_LIBGCC_FLOATING_MODE_SUPPORTED_P): Define.
+
+2026-12-09  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-12-03  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	PR target/124328
+	* config/arm/arm.cc (arm_hard_regno_mode_ok): Remove the
+	Thumb-2 even-register restriction for MVE and CDE.
+	* config/arm/constraints.md (Tr, Tl): New register constraints.
+	* config/arm/iterators.md (cde_constraint): New mode attribute.
+	* config/arm/arm.md (arm_cx1<mode>, arm_cx1a<mode>,
+	arm_cx2<mode>, arm_cx2a<mode>, arm_cx3<mode>, arm_cx3a<mode>):
+	Use cde_constraint for the destination.
+	* config/arm/mve.md: Use Tr and Tl where an even register
+	pair is required.
+
+2026-12-08  Martin Jambor  <mjambor@suse.cz>
+
+	* lto-streamer.h (LTO_minor_version): Bump to 1.
+
+2026-12-08  liuhongt  <hongtao.liu@intel.com>
+
+	Backported from master:
+	2026-12-08  liuhongt  <hongtao.liu@intel.com>
+
+	PR tree-optimization/129248
+	* tree-ssa-forwprop.cc (simplify_vector_constructor): Replace
+	orig_elem_type[2] with a single orig_elem_type.  Reject a
+	conversion when the extracted elements differ in signedness.
+
+2026-12-04  Christophe Lyon  <christophe.lyon@arm.com>
+
+	Backported from master:
+	2026-11-18  Christophe Lyon  <christophe.lyon@arm.com>
+
+	PR target/128039
+	* config.gcc: Add arm-builtins.h to target_gtfiles.
+	* config/arm/arm-builtins.cc (arm_simd_types, arm_fp16_type_node):
+	Declare with GTY annotation.
+	* config/arm/arm-builtins.h (struct arm_simd_type_info): Add GTY
+	annotation.
+
+2026-12-04  Richard Earnshaw  <rearnsha@arm.com>
+
+	Backported from master:
+	2026-12-02  Richard Earnshaw  <rearnsha@arm.com>
+
+	PR target/128995
+	* config/arm/arm.cc (gen_const_stm_seq): New argument unique_regs.
+	If true, don't permit two regs to overlap.
+	* config/arm/arm-protos.h (gen_const_stm_seq): Update prototype.
+	* config/arm/ldmstm.md (peep2 patterns for stm of constants): Update
+	callers.
+	* config/arm/ldrdstrd.md (peep2 for strd of constants): Ensure the
+	two MOV instructions write distinct registers.
+
+2026-12-04  Eric Botcazou  <ebotcazou@adacore.com>
+
+	PR middle-end/129249
+	* gimple-fold.cc (clear_padding_bitfield): Add REVERSEP parameter
+	and flip the test on the target's endianness based on it.
+	(clear_padding_union): Adjust call to clear_padding_bitfield.
+	(clear_padding_type): Likewise.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-12-03  Jakub Jelinek  <jakub@redhat.com>
+
+	PR rtl-optimization/129193
+	* combine.cc (force_int_to_mode) <case XOR>: Make sure
+	for non-HWI_COMPUTABLE_MODE_Ps we don't shift away significant bits.
+	<case NOT>: Likewise.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-12-03  Jakub Jelinek  <jakub@redhat.com>
+
+	PR rtl-optimization/129222
+	* ifcvt.cc (noce_try_sign_bit_splat): Add 1 in exact_log2
+	operands in unsigned HOST_WIDE_INT type rather than
+	HOST_WIDE_INT type.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-12-02  Jakub Jelinek  <jakub@redhat.com>
+
+	PR rtl-optimization/129169
+	* combine.cc (combine_simplify_rtx, simplify_shift_const_1):
+	Don't use exact_log2 on CONST_INTs with MSB set.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-29  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/129090
+	* tree-ssa-math-opts.cc (match_uaddc_usubc): Punt if ovf1 == ovf2.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-28  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/129081
+	* gimple-lower-bitint.cc (bitint_large_huge::lower_bit_query): Move
+	bb with gimple_build_builtin_unreachable to get_loop (cfun, 0) because
+	it is noreturn.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-28  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/129091
+	* expmed.cc (store_split_bit_field): Use HOST_WIDE_INT_1U
+	instead of HOST_WIDE_INT_1 in 2 left shifts.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-27  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/128699
+	PR middle-end/128982
+	* gimple-lower-bitint.cc (requires_upwards_2limb): New function.
+	(gimple_lower_bitint): Make sure chains of mergeable_op and
+	gimple_assign_cast_p without large_huge.m_names entry which
+	include PLUS/MINUS/NEGATE/LSHIFT aren't merged into a
+	non-m_upwards_2limb outermost stmt.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-27  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/128994
+	* gimple-lower-bitint.cc (gimple_lower_bitint): Remove rotate
+	or minmax/abs stmts with zero lhs uses instead of trying to
+	lower them.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-20  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/128869
+	* gimple-lower-bitint.cc (bitint_large_huge::lower_complexexpr_stmt):
+	Also handle COMPLEX_CST.
+	(bitint_large_huge::lower_stmt): Likewise.
+	(gimple_lower_bitint): Handle COMPLEX_TYPE of BITINT_TYPE_P as well.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-20  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/128302
+	* gimple-fold.cc (clear_padding_bitfield): New function, mostly
+	moved code from clear_padding_type.
+	(clear_padding_union): Use it to handle DECL_BIT_FIELD inside
+	of a union.
+	(clear_padding_type): Handle DECL_BIT_FIELD using the outlined
+	new clear_padding_bitfield function.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-20  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/128302
+	* gimple-fold.cc (clear_padding_type): Handle very large
+	_BitInt bit-fields in RECORD_TYPEs.
+
+2026-12-04  Hu, Lin1  <lin1.hu@intel.com>
+
+	Backported from master:
+	2026-12-04  Hu, Lin1  <lin1.hu@intel.com>
+
+	PR target/129188
+	* config/i386/i386-expand.cc (ix86_gen_ccmp_first): Reject x87
+	compares.  Only accept SF/DF compares with SSE math and without
+	x87 math.
+
+2026-12-03  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-24  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128960
+	* config/i386/i386.opt (x_ix86_branch_cost)
+	(x_ix86_force_align_arg_pointer, x_ix86_stack_protector_guard):
+	Remove TargetSave entries.
+	(mbranch-cost=, mstackrealign, mstack-protector-guard=): Add Save.
+	* config/i386/i386-options.cc (ix86_function_specific_save)
+	(ix86_function_specific_restore): Do not copy x_ix86_branch_cost,
+	x_ix86_force_align_arg_pointer and x_ix86_stack_protector_guard.
+
+2026-12-03  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-12-03  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	PR target/122965
+	* config/arm/arm.cc (arm_noce_conversion_profitable_p): Use
+	default profitability checks for unconditional sequences.
+
+2026-12-03  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-12-03  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+		    Tamar Christina  <tamar.christina@arm.com>
+
+	PR testsuite/124342
+	PR testsuite/124619
+	* config/arm/arm.cc (arm_builtin_support_vector_misalignment):
+	Only use the NEON-specific path for vector modes.
+
+2026-12-03  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-10-12  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	PR analyzer/125265
+	* params.opt (analyzer-max-macro-alias-depth): Move to...
+
+2026-12-03  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-10-07  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	PR analyzer/125265
+	* doc/params.texi (analyzer-max-macro-alias-depth): Document.
+	* params.opt (-param=analyzer-max-macro-alias-depth=): New.
+
+2026-12-01  Hongyu Wang  <hongyu.wang@intel.com>
+
+	Backported from master:
+	2026-12-01  Hongyu Wang  <hongyu.wang@intel.com>
+
+	PR target/129020
+	* config/i386/sse.md (*andnot<mode>3): Use vpandn[dq] for an
+	EGPR memory operand.
+
+2026-11-30  Jeff Law  <jeffreyalaw@gmail.com>
+
+	Backported from master:
+	2026-11-25  Jeff Law  <jeffreyalaw@gmail.com>
+
+	PR rtl-optimization/128997
+	* cse.cc (canon_reg): Clear SUBREG_PROMOTED_VAR_P after substituting
+	into a SUBREG expression.
+
+2026-11-26  Hongyu Wang  <hongyu.wang@intel.com>
+
+	Backported from master:
+	2026-11-26  Hongyu Wang  <hongyu.wang@intel.com>
+
+	PR target/128985
+	* config/i386/i386-expand.cc (ix86_prepare_fp_compare_args):
+	Convert BFmode EQ/NE to SFmode under AVX10.2 when NaNs are honored.
+
+2026-11-25  Jeff Law  <jeffreyalaw@gmail.com>
+
+	Backported from master:
+	2026-11-21  Jeff Law  <jeffreyalaw@gmail.com>
+
+	PR rtl-optimization/128910
+	* cse.cc (exp_equiv_p): Return false for SUBREGs that have different
+	promotion states.
+
+2026-11-24  Martin Jambor  <mjambor@suse.cz>
+
+	Backported from master:
+	2026-11-03  Martin Jambor  <mjambor@suse.cz>
+
+	PR ipa/128106
+	* ipa-sra.cc (scan_expr_access): Add a check that the formal parameter
+	being passed in a call has index fitting an unsigned char.
+
+2026-11-24  Eric Botcazou  <ebotcazou@adacore.com>
+
+	PR middle-end/128920
+	* varasm.cc (assemble_real): In the reverse storage order case,
+	deal with modes smaller than 4 bytes.
+
+2026-11-24  Igor Shevlyakov  <igor@tachyum.com>
+
+	Backported from master:
+	2026-10-24  Igor Shevlyakov  <igor@tachyum.com>
+
+	PR tree-optimization/128080
+	* match.pd (vec_perm (vec_perm) merges): Give the new mask
+	ssizetype elements.
+
+2026-11-23  Igor Shevlyakov  <igor@tachyum.com>
+
+	Backported from master:
+	2026-10-26  Igor Shevlyakov  <igor@tachyum.com>
+
+	PR tree-optimization/128142
+	* match.pd ((x + y) >> 1 -> IFN_AVG_FLOOR (x, y)): Require two
+	leading zero bits for a signed type whose overflow is defined.
+
+2026-11-23  Jeff Law  <jeffreyalaw@gmail.com>
+
+	Backported from master:
+	2026-11-21  Jeff Law  <jeffreyalaw@gmail.com>
+
+	PR target/128906
+	* config/h8300/testcompare.md (store_z_<mode>): Fix length calculation
+	for SI case.
+	(store_z_<mode>_neg): Likewise.
+	(store_z_<mode>_sb): Fix length calculation for SI case.  Also fix
+	output templates.
+	(store_z_<mode>_and): Likewise.
+
+2026-11-23  Hongyu Wang  <hongyu.wang@intel.com>
+
+	Backported from master:
+	2026-11-23  Hongyu Wang  <hongyu.wang@intel.com>
+
+	PR target/128911
+	* config/i386/i386.md (@ccmp<mode>): Compare operands 2 and 3
+	directly.  Use operand 5 for the flags register in operand 1.
+	* config/i386/i386-expand.cc (ix86_gen_ccmp_next): Keep the CC
+	mode of the previous compare and pass it as operand 5.
+
+2026-11-22  Ard Biesheuvel  <ardb@kernel.org>
+
+	Backported from master:
+	2026-11-22  Ard Biesheuvel  <ardb@kernel.org>
+
+	* config/i386/i386.cc (x86_function_profiler): Align the
+	__mcount_loc entries to their size.
+
+2026-11-22  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-18  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128836
+	* config/i386/i386.md
+	(split and with -65536 to strict_low_part movhi):
+	Require reload_completed.
+
+2026-11-22  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-18  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128533
+	* doc/extend.texi (x86 Floating-Point asm Operands):
+	Document that operands must occupy a single register.
+	* reg-stack.cc: Document rule #7.
+	(check_asm_stack_operands): Reject operands
+	that need more than one stack register.
+
+2026-11-22  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-16  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128751
+	* config/i386/i386.cc (function_arg_advance_64): Do not advance
+	cum->words for TYPE_EMPTY_P arguments passed on the stack.
+
+2026-11-22  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-16  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128670
+	* config/i386/i386.cc (classify_argument) <case ARRAY_TYPE>:
+	Classify each element at its actual offset and merge the classes
+	of the elements.
+
+2026-11-22  Guo Jie  <guojie@loongson.cn>
+
+	Backported from master:
+	2026-11-22  Guo Jie  <guojie@loongson.cn>
+
+	* config/loongarch/lasx.md (bitimm256): Remove.  Update all
+	instruction templates to use bitimm.
+	* config/loongarch/lsx.md (lsx_vbitrevi_<lsxfmt>): Use
+	const_<bitimm>_operand instead of const_lsx_branch_operand.
+	* config/loongarch/predicates.md (const_lsx_branch_operand):
+	Remove.
+
+2026-11-21  John David Anglin  <danglin@gcc.gnu.org>
+
+	PR target/127142
+	* config/pa/pa.cc (pa_preferred_reload_class): New function.
+	(TARGET_PREFERRED_RELOAD_CLASS): Define.
+	(hppa_register_move_cost): Set cost to 2 for moves between
+	R1_REGS and GENERAL_REGS, and 8 for moves between
+	GENERAL_REGS/R1_REGS and FP_REGS.
+	(pa_secondary_reload): Remove redundant sri->icode assignment.
+	(pa_spill_class): Return GENERAL_REGS when spilling R1_REGS.
+	* config/pa/pa.md: Merge 32-bit and 64-bit PIC label address
+	patterns into a single Pmode define_insn, fix %r1 operand in
+	addil sequences, and add a disparaged 'r' alternative.
+	Add disparaged 'r' alternatives to 32-bit and 64-bit PIC HIGH
+	patterns.  Split 32-bit non-PIC HIGH pattern into
+	TARGET_LONG_LOAD_STORE and !TARGET_LONG_LOAD_STORE patterns with
+	disparaged 'r' alternatives.  Add define_peephole2 patterns to
+	use %r1 for HIGH and PIC label loads when %r1 is dead.
+	(call_symref, call_symref_pic, call_symref_pic_post_reload)
+	(call_symref_64bit, call_symref_64bit_post_reload, call_reg)
+	(call_reg_pic, call_reg_pic_post_reload, call_value_symref)
+	(call_value_symref_pic, call_value_symref_pic_post_reload)
+	(call_value_symref_64bit, call_value_symref_64bit_post_reload)
+	(call_value_reg, call_value_reg_pic, call_value_reg_pic_post_reload)
+	(sibcall_internal_symref, sibcall_internal_symref_64bit)
+	(sibcall_value_internal_symref, sibcall_value_internal_symref_64bit):
+	Remove (clobber (reg 1)) and update corresponding define_splits.
+
+2026-11-21  John David Anglin  <danglin@gcc.gnu.org>
+
+	* config/pa/predicates.md (read_only_operand): Check !TARGET_HPUX
+	when considering CONSTANT_POOL_ADDRESS_P for SYMBOL_REF.
+
+2026-11-20  Avinash Jayakar  <avinashd@linux.ibm.com>
+
+	Backported from master:
+	2026-11-05  Avinash Jayakar  <avinashd@linux.ibm.com>
+
+	* config/rs6000/rs6000-c.cc (altivec_resolve_overloaded_builtin): Use
+	signed types intead of unsigned for atomic_cas_local builtin casts.
+
+2026-11-20  Hongyu Wang  <hongyu.wang@intel.com>
+
+	Backported from master:
+	2026-11-18  Hongyu Wang  <hongyu.wang@intel.com>
+
+	PR target/128770
+	* config/i386/i386-expand.cc (ix86_expand_fp_compare): Use
+	UNSPEC_OPTCOMX only if HONOR_NANS.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-10-24  Tamar Christina  <tamar.christina@arm.com>
+
+	* config/aarch64/driver-aarch64.cc (DEFAULT_ARCH, DEFAULT_CPU):
+	Remove.
+	(get_cpu_from_ext): New function.  Select a generic CPU using
+	SVE2 and extensions that depend on it.
+	(host_detect_local_cpu): Use the inferred generic CPU and its
+	architecture for unknown CPUs, including heterogeneous systems.
+	Limit inherited features without cpuinfo tokens to the Armv8-A
+	baseline when the CPU is unknown.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-07-29  Tamar Christina  <tamar.christina@arm.com>
+
+	PR tree-optimization/126465
+	* match.pd: Fix FMS patterns.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-08-20  Tamar Christina  <tamar.christina@arm.com>
+
+	PR tree-optimization/126961
+	* tree-vect-patterns.cc (vect_recog_divmod_pattern): Fix remainder use
+	and add signedness check.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-08-04  Tamar Christina  <tamar.christina@arm.com>
+
+	PR tree-optimization/126592
+	* tree-vect-slp-patterns.cc (is_linear_load_p): Rewrite using
+	vec_perm_indices.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-08-04  Tamar Christina  <tamar.christina@arm.com>
+
+	PR tree-optimization/126593
+	* tree-vect-slp-patterns.cc (compatible_complex_nodes_p): Check def
+	stmts of real and imag pairs.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-11-12  Tamar Christina  <tamar.christina@arm.com>
+
+	PR target/128665
+	* config/aarch64/aarch64-simd.md (vec_cbranch_any,
+	vec_cbranch_all): Correct mask.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-10-06  Tamar Christina  <tamar.christina@arm.com>
+
+	PR target/126063
+	* config/aarch64/aarch64-sve-builtins.cc (function_instance::hash):
+	Use ptr diff for hash instead of ptr.
+	(gt_pch_nx): Add the pointers to PCH tracking.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-10-26  Tamar Christina  <tamar.christina@arm.com>
+
+	PR tree-optimization/128095
+	* tree-if-conv.cc (factor_out_operators): Fix PHI update.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	PR tree-optimization/128095
+	* tree-if-conv.cc (factor_out_operators): Fix Checks.
+
+2026-11-17  Jeff Law  <jeffreyalaw@gmail.com>
+
+	Backported from master:
+	2026-11-01  Jeff Law  <jeffreyalaw@gmail.com>
+
+	PR target/127908
+	* config/riscv/riscv.cc (riscv_unspec_may_trap_p): New function.
+	(TARGET_UNSPEC_MAY_TRAP_P): Define.
+
+2026-11-17  Jeff Law  <jeffreyalaw@gmail.com>
+
+	Backported from master:
+	2026-11-17  Jeff Law  <jeffreyalaw@gmail.com>
+
+	PR rtl-optimization/128738
+	* simplify-rtx.cc (simplify_context::simplify_binary_operation_1):
+	For IOR of multiple single bit bitfields, ensure the second operand
+	of OP1's AND is a CONST_INT.
+
+2026-11-16  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-12  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128373
+	* config/i386/i386-d.cc (ix86_d_target_versions):
+	Define GNU_CET only when CF_BRANCH or CF_RETURN is set.
+	(ix86_d_handle_target_cf_protection): Return only
+	the CF_BRANCH and CF_RETURN bits.
+
+2026-11-16  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-09  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128437
+	* config/i386/i386.md (*tls_local_dynamic_base_32_gnu): Output
+	xor of the result register when no local-dynamic TLS symbol
+	is left.
+	(*tls_local_dynamic_base_64_<mode>): Ditto.
+	(*tls_local_dynamic_base_64_largepic): Ditto.
+
+2026-11-16  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-06  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/125932
+	* config/i386/i386-features.cc
+	(scalar_chain::analyze_register_chain): Abort the chain
+	when a non-convertible def is a jump insn.
+
+2026-11-14  liuhongt  <hongtao.liu@intel.com>
+
+	Backported from master:
+	2026-11-12  liuhongt  <hongtao.liu@intel.com>
+
+	PR target/128640
+	* config/i386/i386.cc (classify_argument): In the wrapper,
+	assert that more than 2 classes means SSE followed by all SSEUP.
+	(function_arg_advance_64): Use classify_argument instead of an
+	explicit vector mode check to pass unnamed 256-bit and 512-bit
+	vector arguments on stack.
+	(function_arg_64): Likewise.
+	(ix86_gimplify_va_arg): Likewise.
+
+2026-11-13  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	Backported from master:
+	2026-11-02  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	PR modula2/128293
+	* doc/install.texi (GM2-prerequisite): Add paragraph
+	explaining m2rte.so is dependent upon stdc++.
+
+2026-11-13  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	Backported from master:
+	2026-09-17  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	PR modula2/126174
+	* doc/gm2.texi (Using GNU Modula-2): Move Unbounded by reference after
+	Exception handling in the menu.
+
+2026-11-12  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	PR modula2/125129
+	* doc/gm2.texi (-fdump-builtins): New switch.
+
+2026-11-11  David Faust  <david.faust@oss.qualcomm.com>
+
+	Backported from master:
+	2026-11-10  David Faust  <david.faust@oss.qualcomm.com>
+
+	PR target/128440
+	* config/bpf/bpf.cc (emit_move_loop): Remove buggy negative
+	increment remainder handling.  Remove dead remainder updates.
+	(emit_move_loop_backwards): New function.
+	(bpf_expand_cpymem): Use it here instead of emit_move_loop with
+	negative increment.
+
+2026-11-11  Tobias Burnus  <tburnus@baylibre.com>
+
+	Backported from master:
+	2026-11-11  Tobias Burnus  <tburnus@baylibre.com>
+		    Jeremy Robinson  <jrobinson@baylibre.com>
+
+	* config/gcn/mkoffload.cc (process_obj): Use lbasename on the
+	gcn_o_name file name.
+
+2026-11-09  Martin Jambor  <mjambor@suse.cz>
+
+	Backported from master:
+	2026-10-26  Martin Jambor  <mjambor@suse.cz>
+
+	PR ipa/127967
+	* ipa-prop.cc (ipcp_modif_dom_walker::before_dom_children): Add a
+	check that bit_offset aligns to byte boundary.
+	(ipcp_get_aggregate_const): Likewise and also add bounds checks.
+
+2026-11-08  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-03  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128409
+	* config/i386/i386.cc (ix86_expand_epilogue): Check
+	flag_cf_protection & CF_RETURN instead of flag_cf_protection.
+
+2026-11-08  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-03  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128373
+	* config/i386/i386-c.cc (ix86_target_macros):
+	Define __CET__ only when CF_BRANCH or CF_RETURN is set.
+
+2026-11-08  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-02  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128360
+	* config/i386/i386-features.cc
+	(rest_of_insert_endbr_and_patchable_area): Emit ENDBR for
+	functions with cf_check attribute even when they are only
+	called directly.
+
+2026-11-08  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-02  Uros Bizjak  <ubizjak@gmail.com>
+
+	* config/i386/pconfigintrin.h (_pconfig_u32):
+	Change the value of __PCONFIG_KEY_PROGRAM to 0x00.
+
+2026-11-08  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-02  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128283
+	* config/i386/sgxintrin.h (__encls_bc, __encls_bcd, __encls_c)
+	(__encls_edbgrd, __encls_generic, __enclu_bc, __enclu_bcd)
+	(__enclu_eenter, __enclu_eexit, __enclu_generic, __enclv_bc)
+	(__enclv_cd, __enclv_generic): Add "memory" clobber.
+	Remove "\n\t" from asm template.
+	(__encls_edbgrd): Also add "cc" clobber.
+	* config/i386/pconfigintrin.h (__pconfig_b, __pconfig_generic):
+	Add "memory" clobber.  Remove "\n\t" from asm template.
+
+2026-11-08  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	Backported from master:
+	2026-05-05  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	PR modula2/120189
+	* doc/gm2.texi (Building a shared library): Rewrite the
+	description of the shared library and include complete code into
+	the example.
+
+2026-11-07  Kewen Lin  <linkewen@hygon.cn>
+
+	Backported from master:
+	2026-10-23  Kewen Lin  <linkewen@hygon.cn>
+		    Zhizheng Yang  <yangzhizheng@hygon.cn>
+		    Yushuai Xing  <xingyushuai@hygon.cn>
+
+	* config/i386/i386-options.cc (ix86_option_override_internal):
+	Handle ix86_veclibabi_type_hvml case.
+	* config/i386/i386-options.h (ix86_veclibabi_hvml): New declare.
+	* config/i386/i386-opts.h (enum ix86_veclibabi): Add
+	ix86_veclibabi_type_hvml into the ix86_veclibabi enum.
+	* config/i386/i386.cc (ix86_veclibabi_hvml): New function.
+	* config/i386/i386.opt: Add the hvml type.
+	* doc/invoke.texi: Document -mveclibabi=hvml and clarify the 64-bit
+	restriction for ACML and AOCL.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-21  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/128069
+	* tree-vect-slp.cc (vect_slp_function): Split region
+	at blocks with incoming abnormal edges.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-21  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/128054
+	* gimple-ssa-isolate-paths.cc (find_implicit_erroneous_behavior):
+	Iterate over edges and then PHIs for NULL dereference discovery.
+	Duplicate each path exactly once and apply all transforms for
+	UB on that edge to that duplicate.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-21  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/128051
+	* gimple-fold.cc (decode_field_reference): Use TYPE_SIGN of mask
+	operand when extending and_mask to prec_in.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-20  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/128008
+	* gimple-ssa-pta-constraints.cc (create_variable_info_for_1):
+	Upon detecting recursion to the same structure type add
+	a constraint from nonlocal.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-20  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127978
+	* tree-vect-stmts.cc (vectorizable_simd_clone_call): Simplify
+	vector CTOR filling accounting.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-21  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127975
+	* tree-vect-stmts.cc (vectorizable_simd_clone_call): Disable
+	partial vectors if get_related_vectype_for_scalar_type returns
+	NULL_TREE for the mask.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-21  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127975
+	* tree-vect-loop.cc (vect_verify_full_masking_avx512):
+	Require all loop masks to be integer mode masks.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-19  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127966
+	* tree-ssa-loop-niter.cc (loop_niter_by_eval): Perform
+	the comparison of the STRING_CST element with the
+	terminating constant in uint8_t type.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-11-03  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127924
+	* tree-vect-stmts.cc (vectorizable_simd_clone_call): Use the
+	mask part index M rather than the copy index J when getting the
+	loop mask for explicit mask arguments.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-20  Richard Biener  <rguenther@suse.de>
+
+	PR lto/127922
+	* tree.cc (type_with_interoperable_signedness): Return true
+	for BITINT_TYPE.
+	* gimple.cc (gimple_signed_or_unsigned_type): Properly
+	handle BITINT_TYPE.
+	(gimple_get_alias_set): Add comment about signed/unsigned
+	BITINT_TYPE.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-14  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127877
+	* tree-vect-loop.cc (vectorizable_nonlinear_induction): Fix
+	shift count check.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-14  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127876
+	* tree-vect-loop.cc (vectorizable_reduction): For
+	conditional reduction assign then CONST_COND_REDUCTION mode
+	with explicit LT/GT checks.
+
+2026-11-05  David Faust  <david.faust@oss.qualcomm.com>
+
+	Backported from master:
+	2026-11-05  David Faust  <david.faust@oss.qualcomm.com>
+
+	PR target/128440
+	* config/bpf/bpf.cc (bpf_expand_cpymem): Fix offset used by the
+	backward memmove loop.
+
+2026-11-04  Jeevitha  <jeevitha@linux.ibm.com>
+
+	Backported from master:
+	2026-11-02  Jeevitha Palanisamy  <jeevitha@linux.ibm.com>
+
+	PR target/127274
+	* config/rs6000/emmintrin.h (_mm_movemask_pd): Reverse vector
+	element order on big-endian Power10 before calling vec_extractm().
+	(_mm_movemask_epi8): Likewise.
+	* config/rs6000/xmmintrin.h (_mm_movemask_ps): Likewise.
+
+2026-11-04  Siddhesh Poyarekar  <siddhesh@gotplt.org>
+
+	Backported from master:
+	2026-10-19  Siddhesh Poyarekar  <siddhesh@gotplt.org>
+
+	PR tree-optimization/127899
+	* tree-object-size.cc (plus_stmt_object_size): Reset WHOLESIZE
+	if BYTES is unknown.
+	(dynamic_object_size): Return bool.
+	(cond_expr_object_size): Adjust calls and return REEXAMINE.
+	(collect_object_sizes_for): Add assert that size is unknown for
+	reexamined objects.
+
+2026-11-03  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127475
+	* tree-vect-loop.cc (vectorizable_induction): Use
+	signed_or_unsigned_type_for to get the step vectype.
+
+2026-11-03  Hongyu Wang  <hongyu.wang@intel.com>
+
+	PR target/128388
+	* config/i386/i386.cc (ix86_output_indirect_branch_via_reg):
+	Check REX2_INT_REGNO_P instead of REX_INT_REGNO_P twice.
+
+2026-11-01  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-10-30  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128310
+	* config/i386/i386.md (UNSPEC_CRC32): Remove.
+	(UNSPEC_CRC32B, UNSPEC_CRC32W)
+	(UNSPEC_CRC32L, UNSPEC_CRC32Q): New.
+	(sse4_2_crc32qi): Rename from sse4_2_crc32<mode>.
+	Use UNSPEC_CRC32B.
+	(*sse4_2_crc32qi_zext): New insn.
+	(sse4_2_crc32hi): New insn.
+	(sse4_2_crc32si): Ditto.
+	(sse4_2_crc32di): Use UNSPEC_CRC32Q.
+
+2026-11-01  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-10-30  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128270
+	* config/i386/i386.cc (ix86_add_cfa_restore_note): Do not skip
+	the note when stack_realign_drap.
+
+2026-11-01  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-10-29  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128271
+	* config/i386/i386.md (rstorssp): Model
+	the memory operand as read and modified by the insn.
+	(clrssbsy): Ditto.  Clobber FLAGS_REG.
+	(@wrss<mode>, @wruss<mode>): Model
+	the memory operand as set by the insn.
+
+2026-10-29  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-20  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/128003
+	* tree-switch-conversion.cc (jump_table_cluster::emit): Cast to
+	unsigned_type_for whenever !TYPE_UNSIGNED rather than when
+	!TYPE_OVERFLOW_WRAPS.
+
+2026-10-29  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-20  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/127965
+	* gimple-isel.cc (optimize_atomic_bit_test_and): For the
+	< 0 and >= 0 cases, punt if TREE_TYPE (use_lhs) is unsigned.
+	Compute ibit from TYPE_PRECISION of TREE_TYPE (use_lhs)
+	rather than TYPE_SIZE_UNIT of TREE_TYPE (use_rhs).  Fix comment
+	pastos and other nits.  Formatting fix.
+	(gimple_isel_builtin_call): Formatting fix.
+
+2026-10-29  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-20  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/127905
+	* gimple-lower-bitint.cc (gimple_lower_bitint): Don't add to
+	m_single_use_names versions of SSA_NAMEs where their single use
+	is within a different loop from the definition (or if use is
+	in irreducible loop, in a different bb than def).
+
+2026-10-29  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-20  Jakub Jelinek  <jakub@redhat.com>
+
+	PR target/128015
+	* config/i386/sgxintrin.h (__enclv_generic): Fix a typo.
+
+2026-10-29  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-19  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/127904
+	* tree-outof-ssa.h (remove_gimple_phi_args): Declare.
+	* tree-outof-ssa.cc (remove_gimple_phi_args): No longer static.
+	* gimple-lower-bitint.cc: Include tree-outof-ssa.h.
+	(gimple_lower_bitint): Remove zero uses large/huge _BitInt
+	PHI results.
+
+2026-10-29  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-13  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/127848
+	* tree-tailcall.cc: Include target.h.
+	(process_assignment): Punt if one of dest and src_var types
+	is BITINT_TYPE_P and the other is not.  If both are BITINT_TYPE_P,
+	punt if TYPE_SIZE is different, or for narrowing or same precision
+	conversions on != bitint_ext_undef targets, or for widening
+	conversions on != bitint_ext_full targets or if signedness differs.
+
+2026-10-29  Vineet Gupta  <vineet.gupta@linux.dev>
+
+	PR tree-optimization/127853
+	* tree-ssa-forwprop.cc (simplify_count_zeroes): Only pass the
+	value at zero to .CLZ/.CTZ when the target defines it.
+
+2026-10-29  Vineet Gupta  <vineet.gupta@linux.dev>
+
+	PR rtl-optimization/127852
+	* simplify-rtx.cc (simplify_context::simplify_binary_operation_1):
+	Don't merge two equal operands with side effects in the PLUS and
+	MINUS coefficient folds and in the (X - 1) * Y + Y and
+	(X + 1) * Y - Y folds.
+
+2026-10-29  Haochen Jiang  <haochen.jiang@intel.com>
+
+	PR target/127459
+	* config/i386/sse.md (avx_vec_concat_isa): New.
+	(avx_vec_concat<mode>): Allow 256 bit vinsert*64x2/32*4 when
+	AVX512VL is enabled.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-13  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127858
+	* tree-ssa-loop-im.cc (gather_mem_refs_stmt): When merging
+	accesses with differing access path always reset base and
+	offset to the canonical form by re-using the already canonical
+	ao_ref.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-12  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127814
+	* tree-vect-loop-manip.cc (vect_loop_versioning): Emit
+	versioning for niter assumption conditions first and
+	split those to the separate BB together with the cost model
+	check after rewriting all of it to unconditional defined operations.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-08  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127764
+	* ipa-fnsummary.cc (set_switch_stmt_execution_predicate):
+	Use wi::to_widest to preserve sign when extending min to type.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-09  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127762
+	* gimple-fold.cc (decode_field_reference): Change psignbit to
+	int * and set it to 1 for sign extensions, -1 if all extension
+	bits are clear, or 0 otherwise.
+	(fold_truth_andor_for_ifcombine): Change ll_signbit, lr_signbit,
+	rl_signbit, and rr_signbit to int.  Check for signbit > 0 when
+	including sign bit in test, and signbit < 0 when checking for
+	zero-extension.  Only reject positive lr_signbit and
+	rr_signbit.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-25  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127601
+	* tree-vect-stmts.cc (get_load_store_type): Move overrun
+	flags and final handling to the relevant section, after
+	determining the step direction and the memory access type.
+	Only elide overrun with half-vector accesses for the
+	memory access types supporting that.  Do not claim
+	VMAT_STRIDED_SLP can handle overruns when the step is
+	negative.
+	(vectorizable_load): For the last memory access type group
+	analysis/transform assert what memory access type that covers.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-25  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127600
+	* tree-vect-loop.cc (vect_is_simple_iv_evolution): Explicitly
+	initialize STMT_VINFO_LOOP_PHI_EVOLUTION_TYPE.
+	(is_nonwrapping_integer_induction): Bail out for alternate
+	induction types.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-25  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127588
+	* tree-vect-loop-manip.cc (vect_update_ivs_after_vectorizer):
+	Use an unsigned type to compute the epilog start value.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-09  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127521
+	* gimple-fold.cc (fold_truth_andor_for_ifcombine): Reject
+	non-constant compares that test the same bit in different ways.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-17  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127407
+	* tree-vect-data-refs.cc (vect_analyze_data_ref_dependence):
+	Also call vect_preserves_scalar_order_p for negative dependence
+	distance.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-17  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127405
+	* tree-ssa-loop-manip.cc (tree_transform_and_unroll_loop): Only
+	set nb_iterations_upper_bound of the epilogue loop and scale its
+	profile when the control IV is known not to wrap.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-09  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/126563
+	* tree-ssa-ifcombine.cc (recognize_bits_test): Do not call
+	get_name_for_bit_test on rhs1.
+	(ifcombine_ifandif): Check all operands for abnormal PHIs.
+	Look through conversions via get_name_for_bit_test on the names
+	only when direct matching fails.
+
+2026-10-27  Igor Shevlyakov  <igor@tachyum.com>
+
+	Backported from master:
+	2026-10-09  Igor Shevlyakov  <igor@tachyum.com>
+
+	PR tree-optimization/127784
+	* tree-vect-stmts.cc (vectorizable_simd_clone_call): Pass a vector
+	of 1s as an all-true mask for a VOIDmode mask_mode.
+
+2026-10-27  Hugo Sales  <hugo@hsal.es>
+
+	Backported from master:
+	2026-10-16  Hugo Sales  <hugo@hsal.es>
+
+	PR ipa/127917
+	* ipa-cp.cc (cgraph_edge_brings_all_contexts_for_node): New function.
+	(perhaps_add_new_callers): Use it.
+
+2026-10-27  liuhongt  <hongtao.liu@intel.com>
+
+	Backported from master:
+	2026-10-19  liuhongt  <hongtao.liu@intel.com>
+
+	PR target/127897
+	* config/i386/i386-expand.cc (ix86_expand_vector_move): Only
+	broadcast floating-point constants when a broadcast instruction
+	is available.  Guard integer broadcasts with
+	TARGET_PREFER_BCST_FROM_INTEGER.
+
+2026-10-24  Igor Shevlyakov  <igor@tachyum.com>
+
+	PR middle-end/127785
+	* match.pd ((ordered @0 @1) & (ne @0 @1)): Only fold to LTGT
+	without trapping math or when NaNs are not honored.
+
+2026-10-23  John David Anglin  <danglin@gcc.gnu.org>
+
+	* config/pa/pa.cc (pa_can_change_mode_class): Don't reject
+	cross-class mode changes when floating-point registers are
+	disabled.
+
+2026-10-23  John David Anglin  <danglin@gcc.gnu.org>
+
+	PR target/127843
+	* config/pa/pa.cc (pa_emit_move_sequence): Don't check constant
+	pool address.
+	(pa_legitimate_constant_p): Likewise.
+	(pa_legitimate_address_p): Likewise.
+
+2026-10-23  John David Anglin  <danglin@gcc.gnu.org>
+
+	* config/pa/pa.cc (pa_emit_move_sequence): Handle SFmode and DFmode
+	symbolic, constant pool, or CONST memory references on both 32-bit
+	and 64-bit targets by emitting proper PIC, 14-bit HIGH/LO_SUM, or
+	1.x fallback move sequences using a scratch register.
+	(pa_secondary_reload): Strip SUBREG early. Update hard-float memory
+	displacement checks to account for 5-bit vs 14-bit constraints on
+	PA 1.x vs PA 2.0. Look through MEM wrappers when evaluating symbolic
+	address expressions. For symbolic address expressions under flag_pic
+	or non-readonly conditions, return R1_REGS for SImode and DImode, but
+	explicitly break out for SFmode and DFmode to let them safely fall
+	back to GENERAL_REGS. Return GENERAL_REGS instead of NO_REGS for shifted
+	and coprocessor/SAR reload fallbacks.
+	(pa_can_change_mode_class): Remove equal-size mode change shortcut.
+	Prevent cross-class type punning between integer and floating-point
+	modes within GENERAL_REGS or R1_REGS before reload is completed.
+	(pa_legitimate_constant_p): Reject out-of-range multi-word constants
+	in DImode on 32-bit targets. Reject naked symbolic or constant pool
+	SFmode and DFmode addresses unconditionally on 32-bit targets, while
+	intentionally allowing fully-formed LO_SUM expressions to preserve
+	PA 2.0 optimizations.
+	(pa_legitimate_address_p): Reject naked symbolic, constant pool, or
+	CONST expressions for SFmode and DFmode unconditionally on 32-bit
+	targets to force a proper HIGH/LO_SUM split or reload.
+
+2026-10-23  John David Anglin  <danglin@gcc.gnu.org>
+
+	* config/pa/pa.cc (pa_spill_class): Declare.
+	(pa_legitimize_address_displacement): Declare.
+	(TARGET_SPILL_CLASS): Define.
+	(TARGET_LEGITIMIZE_ADDRESS_DISPLACEMENT): Define.
+	(pa_secondary_reload): Handle 32 and 64-bit
+	float/integer type puns.  We need a secondary
+	reload for SImode/DImode REG+D moves to general
+	and float registers.
+	(pa_legitimate_address_p): Allow 14-bit displacements
+	when lra_in_progress is true.
+	(pa_spill_class): Implement.
+	(pa_legitimize_address_displacement): Implement.
+
+2026-10-23  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128105
+	* common/config/i386/i386-common.cc (OPTION_MASK_ISA_SSE2_UNSET):
+	Add OPTION_MASK_ISA_AES_UNSET, OPTION_MASK_ISA_SHA_UNSET and
+	OPTION_MASK_ISA_PCLMUL_UNSET.
+
+2026-10-23  Stefan Schulze Frielinghaus  <stefansf@gcc.gnu.org>
+
+	Backported from master:
+	2026-10-06  Stefan Schulze Frielinghaus  <stefansf@gcc.gnu.org>
+		    Jakub Jelinek  <jakub@redhat.com>
+
+	PR target/127692
+	* config/s390/s390.md: Fix bswap:HI reg-reg splitter.
+
+2026-10-21  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-10-21  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	* doc/sourcebuild.texi: Correct arm_v8_1_lob_ok to
+	arm_v8_1m_lob_hw.
+
+2026-10-20  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-10-19  Uros Bizjak  <ubizjak@gmail.com>
+		    Vineet Gupta  <vineet.gupta@linux.dev>
+
+	PR target/127851
+	* config/i386/i386.md (@ccmp<mode>, *cmp<mode>_1)
+	(*cmp<mode>_minus_1): Reject operands that are both volatile
+	memory references.
+
+2026-10-19  Eric Botcazou  <ebotcazou@adacore.com>
+
+	* config/i386/i386.cc (get_scratch_register_on_entry): Never return
+	the DRAP register.
+
+2026-10-19  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-10-16  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/127357
+	PR tree-optimization/127916
+	* match.pd (signed_integer_sat_add): Require opposite signs
+	for the two constants of the single AND IMM form.
+
+2026-10-16  Rasmus Villemoes  <rv@rasmusvillemoes.dk>
+
+	* doc/extend.texi (Common Attributes): Fix typo in example.
+
+2026-10-16  Jeff Law  <jeffreyalaw@gmail.com>
+
+	Backported from master:
+	2026-09-27  Jeff Law  <jeffreyalaw@gmail.com>
+
+	PR tree-optimization/126462
+	* match.pd (reassociate xor to expose rotate patterns): Rewrite using
+	wi:: interfaces for the xor constant operand.
+
+2026-10-14  Richard Earnshaw  <rearnsha@arm.com>
+
+	Backported from master:
+	2026-10-14  Richard Earnshaw  <rearnsha@arm.com>
+
+	PR target/127393
+	* config/aarch64/aarch64.md (movti):  Ensure we don't call
+	gen_highpart on a subreg.
+	(addti3): Use pure_register_operand for the destination.
+	(addvti4): Likewise.
+	(uaddvti4): Likewise.
+	(subti3): Likewise.
+	(subvti4): Likewise.
+	(usubti4): Likewise.
+	(<su_optab>mulditi3): Likewise.
+	(multi3): Require pure_register_operand for all operands.
+
+2026-10-14  Richard Earnshaw  <rearnsha@arm.com>
+
+	Backported from master:
+	2026-09-22  Richard Earnshaw  <rearnsha@arm.com>
+
+	PR target/127393
+	* config/aarch64/predicates.md (pure_register_operand): New predicate.
+	* config/aarch64/aarch64.md (negvti3): Use it.
+
+2026-10-13  John David Anglin  <danglin@gcc.gnu.org>
+
+	* config/pa/pa.cc (hppa_rtx_costs_shadd_p): Strip SUBREG wrappers
+	from inner operands when checking if X represents a possible
+	shadd pattern.
+
+2026-10-13  John David Anglin  <danglin@gcc.gnu.org>
+
+	* config/pa/pa.md (canonicalize_funcptr_for_compare): Check for
+	SYMBOL_REF targets that are not function addresses early and emit
+	a direct move instruction to bypass redundant libcall wrappers.
+
+2026-10-13  liuhongt  <hongtao.liu@intel.com>
+
+	Backported from master:
+	2026-10-12  liuhongt  <hongtao.liu@intel.com>
+
+	PR tree-optimization/127382
+	* match.pd (cond_expr_convert_p): Use tree_nop_conversion_p
+	instead of INTEGRAL_TYPE_P to check the integral selected
+	operands.
+
+2026-10-12  Jeevitha  <jeevitha@linux.ibm.com>
+
+	Backported from master:
+	2026-10-07  Jeevitha Palanisamy  <jeevitha@linux.ibm.com>
+
+	PR target/125060
+	* config/rs6000/vector.md (vcond_mask_<mode><mode>): Change the mode
+	iterator from VEC_I to VEC_IC to support V1TI.
+
+2026-10-11  Robin Dapp  <robin.dapp@oss.qualcomm.com>
+
+	Backported from master:
+	2026-09-28  Robin Dapp  <robin.dapp@oss.qualcomm.com>
+
+	PR target/127553
+	* config/riscv/riscv-vector-builtins.cc (validate_instance_type_required_extensions):
+	Add location param for logging.
+	(expand_builtin): Pass location.
+	(check_builtin_call): Likewise.
+
+2026-10-10  Yongqiang Tian  <yqtian668@gmail.com>
+
+	Backported from master:
+	2026-10-02  Yongqiang Tian  <yqtian668@gmail.com>
+
+	PR tree-optimization/127687
+	* tree-ssa-forwprop.cc (pass_forwprop::execute): Skip debug
+	statements before assigning UIDs.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-25  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/127517
+	* internal-fn.cc (expand_mul_overflow): Revert the 2023-09-06
+	changes.  Instead promote arg0 and/or arg1 to a type with
+	uns{0,1}_p signedness and mode precision if they have non-mode
+	precision.  Pass the original arg0/arg1 and their type to
+	ubsan_build_overflow_builtin, instead of passing the promoted
+	ones.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-22  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/127492
+	* builtins.cc (expand_builtin_atomic_fetch_op): Force val into a
+	pseudo if updates to mem could change its value.
+	(expand_ifn_atomic_bit_test_and): Likewise.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-21  Jakub Jelinek  <jakub@redhat.com>
+
+	PR target/127498
+	* config/i386/sse.md (<insn><mode>3 any_rotate:VI1_AVX512_3264): Add
+	TARGET_AVX2 to condition.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-18  Jakub Jelinek  <jakub@redhat.com>
+		    Manjunath Matti  <mmatti@linux.ibm.com>
+
+	PR middle-end/127378
+	* gimple-lower-bitint.cc (bitint_large_huge::lower_mergeable_stmt): On
+	big endian, compare idx_next in separate_ext loop against
+	bo_idx + total - 1 - end, and if that wraps around, compare idx
+	against 0 instead.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-15  Jakub Jelinek  <jakub@redhat.com>
+
+	PR target/127352
+	* config/i386/i386-expand.cc (split_double_mode): For high halves of
+	paradoxical subregs after RA use CONST0_RTX (half_mode) instead of
+	ICE.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-14  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/127336
+	* optabs.cc (maybe_emit_compare_and_swap_exchange_loop,
+	expand_atomic_fetch_op_no_fallback, expand_atomic_fetch_op): Force
+	val into a pseduo if it updates to mem could change its value
+	and when using val after the atomic op or inside of a loop.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-02  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/127149
+	* tree-vect-patterns.cc (vect_recog_popcount_clz_ctz_ffs_pattern):
+	Handle lhs_type without mode precision by adding casts.
+
+2026-10-08  Georg-Johann Lay  <avr@gjlay.de>
+
+	Backported from master:
+	2026-10-08  Georg-Johann Lay  <avr@gjlay.de>
+
+	PR target/127482
+	* config/avr/avr.cc (sequent_regs_live): Return 0 for
+	noreturn functions, OS_task and OS_main.
+	(avr_prologue_setup_frame, avr_expand_epilogue) <minimize>: Move
+	OS_task and OS_main tests to sequent_regs_live.
+
+2026-10-08  Stefan Schulze Frielinghaus  <stefansf@gcc.gnu.org>
+
+	Backported from master:
+	2026-09-20  Stefan Schulze Frielinghaus  <stefansf@gcc.gnu.org>
+
+	PR middle-end/127474
+	* expmed.cc (expand_mult): Look through vector mode.
+
+2026-10-08  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-09-30  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/127650
+	* config/i386/i386.cc (ix86_gimplify_va_arg): Limit type_align
+	to arg_boundary.
+
+2026-10-05  Julio Sotoriva De Bastiani  <Julio.SotorivaDeBastiani@arm.com>
+
+	PR target/126096
+	* config/aarch64/aarch64-sve-builtins.cc
+	(gimple_folder::fold_to_pfalse): Handle svcount_t.
+	* config/aarch64/aarch64-sve-builtins-base.cc
+	(svpfalse_impl::fold): Handle svcount_t.
+	(svwhilelx_impl::fold_type): Punt for non-pfalse svcount_t.
+
+2026-10-05  Jonathan Wakely  <jwakely@redhat.com>
+
+	Backported from master:
+	2026-10-05  Jonathan Wakely  <jwakely@redhat.com>
+
+	* doc/extend.texi (Attribute Syntax): Remove stray period.
+
+2026-10-02  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-09-24  Tamar Christina  <tamar.christina@arm.com>
+
+	PR tree-optimization/127579
+	* tree-vect-loop.cc (info_for_reduction): Add assert.
+	* tree-vect-stmts.cc (vectorizable_operation): Pass SLP node.
+
+2026-10-02  Alexey Lapshin  <alexey.lapshin@espressif.com>
+
+	Backported from master:
+	2026-09-29  Alexey Lapshin  <alexey.lapshin@espressif.com>
+
+	PR target/107549
+	* config/xtensa/xtensa.cc (xt_true_regnum): Don't index
+	reg_renumber before LRA starts.
+
+2026-09-30  Alfie Richards  <alfie.richards@arm.com>
+
+	Backported from master:
+	2026-09-15  Alfie Richards  <alfie.richards@arm.com>
+		    Tamar Christina  <Tamar.Christina@arm.com>
+
+	PR target/126629
+	* config/aarch64/aarch64-sve-builtins-base.cc
+	(emit_ldf1_ffr_update): New.
+	(svldff1_gather_impl::expand): Change ffr update.
+	(svldff1_gather_extend::expand): Likewise.
+	(svldxf1_impl::expand): Likewise.
+	(svldxf1_extend_impl::expand): Likewise.
+	* config/aarch64/aarch64-sve.md (aarch64_update_ffr_for_load):
+	Change to...
+	(@aarch64_update_ffr<mode>): ...this.
+
+2026-09-29  Eric Botcazou  <ebotcazou@adacore.com>
+
+	* tree-ssa-forwprop.cc (optimize_agr_copyprop_1): Use the index of
+	the basic block of USE_STMT instead of STMT to purge EH edges.
+
+2026-09-26  Jerry DeLisle  <jvdelisle@gcc.gnu.org>
+
+	Backported from master:
+	2026-05-11  Jerry DeLisle  <jvdelisle@gcc.gnu.org>
+
+	* flag-types.h (gfc_fcoarray): Add GFC_FCOARRAY_SHARED.
+
+2026-09-24  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-24  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127571
+	* tree-ssa-sccvn.cc (vn_walk_cb_data::push_partial_def):
+	Re-associate offset computation to avoid overflow.
+
+2026-09-23  Zhongyao Chen  <chenzhongyao.hit@gmail.com>
+
+	Backported from master:
+	2026-09-18  Zhongyao Chen  <chenzhongyao.hit@gmail.com>
+
+	PR rtl-optimization/127367
+	* ext-dce.cc: Include regs.h.
+	(ext_dce_process_uses): Handle multi-register hard regs.
+
+2026-09-23  liuhongt  <hongtao.liu@intel.com>
+
+	Backported from master:
+	2026-09-22  liuhongt  <hongtao.liu@intel.com>
+
+	PR target/127500
+	* config/i386/i386.cc (ix86_split_stlf_stall_load): Don't split
+	the load when the address adjusted by 8 is not a valid memory
+	address.
+
+2026-09-22  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-09-21  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/127461
+	* config/i386/mmx.md (negv2qi2): Use optimize_size instead of
+	optimize_function_for_size_p (cfun) in the enabled attribute.
+	(<plusminus:insn>v2qi3): Ditto.
+
+2026-09-21  Christophe Lyon  <christophe.lyon@arm.com>
+
+	Backported from master:
+	2026-09-21  Christophe Lyon  <christophe.lyon@arm.com>
+
+	* configure.ac: Replace 'ret' with '$insn'.
+	* configure: Regenerate.
+
+2026-09-18  Srinath Parvathaneni  <srinath.parvathaneni@arm.com>
+
+	Backported from master:
+	2026-09-01  Srinath Parvathaneni  <srinath.parvathaneni@arm.com>
+
+	* config/aarch64/aarch64-builtins.cc (enum aarch64_builtins): Add
+	AARCH64_BUILTIN_YIELD, AARCH64_BUILTIN_WFE, AARCH64_BUILTIN_WFI,
+	AARCH64_BUILTIN_SEV and AARCH64_BUILTIN_SEVL.
+	(aarch64_init_syshintop_builtins): New function.
+	(handle_arm_acle_h): Call aarch64_init_syshintop_builtins.
+	(aarch64_general_expand_builtin): Expand the system hint builtins.
+	* config/aarch64/aarch64.md (unspecv): Add UNSPECV_YIELD, UNSPECV_WFE,
+	UNSPECV_WFI, UNSPECV_SEV and UNSPECV_SEVL.
+	(aarch64_yield): New insn pattern.
+	(aarch64_wfe): Likewise.
+	(aarch64_wfi): Likewise.
+	(aarch64_sev): Likewise.
+	(aarch64_sevl): Likewise.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-15  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127390
+	* tree-vect-stmts.cc (vectorizable_comparison_1): Reject
+	bit-precision integer comparisons.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-14  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127377
+	* tree-ssa-sccvn.cc (vn_walk_cb_data::push_partial_def):
+	Properly consider the padding before the object when
+	pruning the size.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-09  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127262
+	* gimple-predicate-analysis.cc (predicate::init_from_control_deps):
+	Convert switch label values to the type of the switch index.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-01  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127130
+	* tree-scalar-evolution.cc (simplify_peeled_chrec):
+	Guard against signed integer overflow UB.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-08-25  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127049
+	* tree-vect-data-refs.cc (vect_analyze_data_refs): Build
+	a MEM_REF of the DR_REF type for analyzing the innermost
+	loop behavior for outer loop vectorization.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-08-25  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127000
+	* match.pd ((T *)(ptr - ptr_cst)): Canonicalize directly
+	to (T *)ptr p+ cst.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-08-24  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127000
+	* match.pd ((T *)(ptr - ptr_cst)): Use build1 to build
+	an ADDR_EXPR.
+	* tree-ssa-sccvn.cc (vn_nary_build_or_lookup_1): Avoid
+	creating GIMPLE_SINGLE_RHS to insert stmts.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-15  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/126760
+	PR tree-optimization/127391
+	* tree-if-conv.cc (if_convertible_stmt_p): Delay switch
+	validation to ...
+	(if_convertible_loop_p_1): ... the loop iterating over
+	PHIs.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-08-10  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/126658
+	* gimple.cc (check_loadstore): Restrict TARGET_MEM_REF
+	handling.
+	* gimple-ssa-isolate-paths.cc (check_loadstore): Likewise.
+	* gimple-range-infer.cc (non_null_loadstore): Likewise.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-09  Richard Biener  <rguenther@suse.de>
+
+	PR ipa/126153
+	* ipa-fnsummary.cc (evaluate_conditions_for_known_args): Only
+	reinterpret a known aggregate value into the type of the
+	condition if both types have the same precision.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-09  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/126153
+	* tree-ssa-sccvn.cc (reverse_storage_order_for_component_p): Take
+	the operands by const reference.
+	(vn_reference_lookup_3): Punt when translating a reference through
+	an aggregate copy consumes all of its operands and either access
+	has reverse storage order.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-02  Richard Biener  <rguenther@suse.de>
+
+	PR ipa/126153
+	* ipa-fnsummary.cc (evaluate_conditions_for_known_args): Do not
+	look up an aggregate value for a condition whose offset is not
+	byte aligned.
+
+2026-09-16  Kishan Parmar  <kishan@linux.ibm.com>
+
+	Backported from master:
+	2026-09-02  Peter Bergner  <bergner@gcc.gnu.org>
+
+	* doc/install.texi: Remove incorrect mention of --with-long-double-64.
+	Co-authored-by: Kishan Parmar <kishan@linux.ibm.com>
+
+2026-09-14  Jeff Law  <jeffreyalaw@gmail.com>
+
+	Backported from master:
+	2026-09-13  Jeff Law  <jeffreyalaw@gmail.com>
+		    Sun Yuechi  <sunyuechi@iscas.ac.cn
+
+	* config/riscv/riscv-bclr-lowest-set-bit.cc
+	(pass_bclr_lowest_set_bit::execute): Do not handle addiw forms.
+
+2026-09-14  Jeff Law  <jeffrey.law@oss.qualcomm.com>
+
+	Backported from master:
+	2026-09-11  Jeff Law  <jeffrey.law@oss.qualcomm.com>
+
+	PR target/127306
+	* config/riscv/riscv-bclr-lowest-set-bit.cc (find_later_ctz): Fix
+	off-by-one error for scan to verify ctz input isn't modified.
+	(pass_bclr_lowest_bit_set::execute): Remove original AND in case
+	where the CTZ is found after the AND.
+
+2026-09-13  Jeff Law  <jeffrey.law@oss.qualcomm.com>
+
+	Backported from master:
+	2026-09-13  Jeff Law  <jeffrey.law@oss.qualcomm.com>
+
+	PR target/127318
+	* config/riscv/riscv.cc (riscv_v_adjust_scalable_frame): Attach
+	REG_CFA_DEF_CFA note to the copy from the stack pointer.
+
+2026-09-13  Xi Ruoyao  <xry111@xry111.site>
+
+	Backported from master:
+	2026-09-13  Xi Ruoyao  <xry111@xry111.site>
+
+	PR target/127153
+	* config/loongarch/loongarch.md (both_non_zero): Defer the split
+	post reload and add constraint to ensure operands[0] and
+	operands[2] are in different hard registers.
+	(both_non_zero_subreg): Likewise.
+
+2026-09-12  Zhongyao Chen  <chenzhongyao.hit@gmail.com>
+
+	Backported from master:
+	2026-09-08  Zhongyao Chen  <chenzhongyao.hit@gmail.com>
+
+	PR target/126932
+	* config/riscv/autovec.md: Rewrite vector FMA patterns.
+	* config/riscv/autovec-opt.md: Likewise and add new patterns.
+
+2026-09-11  Robin Dapp  <robin.dapp@oss.qualcomm.com>
+
+	PR middle-end/127256
+	* lower-subreg.cc (interesting_mode_p): Don't consider
+	unsplittable modes as interesting.
+	(simple_move_operand): Don't split subregs whose outer mode
+	can be split but the inner mode cannot.
+	(simplify_subreg_concatn): Don't insist the outer mode is
+	interesting but rather check that its size is constant.
+
+2026-09-11  Richard Earnshaw  <rearnsha@arm.com>
+
+	Backported from master:
+	2026-09-04  Richard Earnshaw  <rearnsha@arm.com>
+
+	PR target/126463
+	* config/aarch64/aarch64.cc (aarch64_select_cc_mode): Correctly
+	match overflow detection idioms using MINUS and NEG.
+	* config/aarch64/aarch64.md (subv<GPI:mode>4): Re-order the
+	compare into canonical form.
+	(subv<GPI:mode>4_insn): Likewise.
+	(negv<GPI:mode>4): Likewise.
+	(negv<GPI:mode>_insn): Likewise.  Fix typo in output template.
+
 2026-09-08  Jin Ma  <jinma@linux.alibaba.com>
 
 	Backported from master:

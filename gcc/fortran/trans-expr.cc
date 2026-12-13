@@ -2380,16 +2380,14 @@ tree
 gfc_get_expr_charlen (gfc_expr *e)
 {
   gfc_ref *r;
-  tree length;
+  tree length = NULL_TREE;
   tree previous = NULL_TREE;
   gfc_se se;
 
-  gcc_assert (e->expr_type == EXPR_VARIABLE
-	      && e->ts.type == BT_CHARACTER);
+  gcc_assert (e->ts.type == BT_CHARACTER);
 
-  length = NULL; /* To silence compiler warning.  */
-
-  if (is_subref_array (e) && e->ts.u.cl->length)
+  if ((is_subref_array (e) || e->expr_type == EXPR_FUNCTION)
+      && e->ts.u.cl->length)
     {
       gfc_se tmpse;
       gfc_init_se (&tmpse, NULL);
@@ -4576,26 +4574,13 @@ conv_scalar_char_value (gfc_symbol *sym, gfc_se *se, gfc_expr **expr)
 					(*expr)->value.character.string[0]);
       gfc_replace_expr (*expr, tmp);
     }
-  else if (se != NULL && (*expr)->expr_type == EXPR_VARIABLE)
+  else if (se != NULL)
     {
-      if ((*expr)->ref == NULL)
-	{
-	  se->expr = gfc_string_to_single_character
-	    (integer_one_node,
-	      gfc_build_addr_expr (gfc_get_pchar_type ((*expr)->ts.kind),
-				  gfc_get_symbol_decl
-				  ((*expr)->symtree->n.sym)),
-	      (*expr)->ts.kind);
-	}
-      else
-	{
-	  gfc_conv_variable (se, *expr);
-	  se->expr = gfc_string_to_single_character
-	    (integer_one_node,
-	      gfc_build_addr_expr (gfc_get_pchar_type ((*expr)->ts.kind),
-				  se->expr),
-	      (*expr)->ts.kind);
-	}
+      gfc_conv_expr (se, *expr);
+      gfc_conv_string_parameter (se);
+      se->expr = gfc_string_to_single_character (integer_one_node,
+						 se->expr, (*expr)->ts.kind);
+      se->string_length = integer_one_node;
     }
 }
 
@@ -9998,10 +9983,7 @@ alloc_scalar_allocatable_subcomponent (stmtblock_t *block, tree comp,
 	    }
 	  else
 	    {
-	      if (expr2->ts.type == BT_DERIVED)
-		tmp = gfc_get_symbol_decl (expr2->ts.u.derived);
-	      else
-		tmp = gfc_typenode_for_spec (&expr2->ts);
+	      tmp = gfc_typenode_for_spec (&expr2->ts);
 	      size = TYPE_SIZE_UNIT (tmp);
 	    }
 	}
@@ -10550,6 +10532,11 @@ gfc_conv_structure (gfc_se * se, gfc_expr * expr, int init)
 					se->want_coarray);
       gfc_add_expr_to_block (&se->pre, tmp);
       final_block = NULL;
+
+      /* Did we ask for a pointer to the structure temporary?  */
+      if (se->want_pointer && !POINTER_TYPE_P (TREE_TYPE (se->expr)))
+	se->expr = gfc_build_addr_expr (NULL, se->expr);
+
       return;
     }
 
@@ -11589,10 +11576,10 @@ gfc_trans_pointer_assignment (gfc_expr * expr1, gfc_expr * expr2)
 		  gcc_assert (remap->u.ar.start[dim] && remap->u.ar.end[dim]);
 
 		  if (remap->u.ar.start[dim]->expr_type != EXPR_CONSTANT
-		      || remap->u.ar.start[dim]->expr_type != EXPR_VARIABLE)
+		      && remap->u.ar.start[dim]->expr_type != EXPR_VARIABLE)
 		    gfc_resolve_expr (remap->u.ar.start[dim]);
 		  if (remap->u.ar.end[dim]->expr_type != EXPR_CONSTANT
-		      || remap->u.ar.end[dim]->expr_type != EXPR_VARIABLE)
+		      && remap->u.ar.end[dim]->expr_type != EXPR_VARIABLE)
 		    gfc_resolve_expr (remap->u.ar.end[dim]);
 
 		  /* Convert declared bounds.  */

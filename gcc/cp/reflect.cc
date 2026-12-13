@@ -2674,6 +2674,8 @@ eval_source_location_of (location_t loc, tree r, reflect_kind kind,
        for now use location_t of the base parent (i.e. the derived
        class).  */
     r = direct_base_derived (r);
+  else
+    r = maybe_get_first_fn (r);
   if (OVERLOAD_TYPE_P (r) || (TYPE_P (r) && typedef_variant_p (r)))
     rloc = DECL_SOURCE_LOCATION (TYPE_NAME (r));
   else if (DECL_P (r) && r != global_namespace)
@@ -3875,6 +3877,7 @@ eval_template_arguments_of (location_t loc, const constexpr_ctx *ctx, tree r,
 
   vec<constructor_elt, va_gc> *elts = nullptr;
   tree args = NULL_TREE;
+  r = MAYBE_BASELINK_FUNCTIONS (r);
   if (TYPE_P (r) && typedef_variant_p (r))
     {
       if (tree tinfo = TYPE_ALIAS_TEMPLATE_INFO (r))
@@ -6571,7 +6574,7 @@ eval_reflect_constant_string (location_t loc, const constexpr_ctx *ctx,
   tree decl = get_template_parm_object (str,
 					mangle_template_parm_object (str));
   DECL_MERGEABLE (decl) = 1;
-  return get_reflection_raw (loc, decl);
+  return get_reflection_raw (loc, decl, REFLECT_OBJECT);
 }
 
 /* Implement std::meta::reflect_constant_array.
@@ -6600,7 +6603,7 @@ eval_reflect_constant_array (location_t loc, const constexpr_ctx *ctx,
   tree decl = get_template_parm_object (str,
 					mangle_template_parm_object (str));
   DECL_MERGEABLE (decl) = 1;
-  return get_reflection_raw (loc, decl);
+  return get_reflection_raw (loc, decl, REFLECT_OBJECT);
 }
 
 /* Return CURRENT-SCOPE(P).  */
@@ -7029,6 +7032,10 @@ namespace_members_of (location_t loc, tree ns)
 	  return;
 	}
 
+      /* Skip GCC built-ins.  */
+      if (DECL_P (b) && DECL_IS_UNDECLARED_BUILTIN (b))
+	return;
+
       /* eval_is_accessible should be always true for namespace members,
 	 so don't bother calling it here.  */
       CONSTRUCTOR_APPEND_ELT (data->elts, NULL_TREE,
@@ -7087,16 +7094,17 @@ class_members_of (location_t loc, const constexpr_ctx *ctx, tree r,
     {
       tree m = field;
       if (TREE_CODE (field) == FIELD_DECL && DECL_ARTIFICIAL (field))
-	continue; /* Ignore bases and the vptr.  */
+	/* Ignore bases and the vptr.  */
+	continue;
+      else if (DECL_CLONED_FUNCTION_P (field))
+	/* Ignore cloned cdtors.  */
+	continue;
       else if (DECL_SELF_REFERENCE_P (field))
 	continue;
       else if (TREE_CODE (field) == TYPE_DECL)
 	m = TREE_TYPE (field);
       else if (TREE_CODE (field) == FUNCTION_DECL)
 	{
-	  /* Ignore cloned cdtors.  */
-	  if (DECL_CLONED_FUNCTION_P (field))
-	    continue;
 	  /* Ignore functions with unsatisfied constraints.  */
 	  if (!constraints_satisfied_p (field))
 	    continue;
@@ -7639,18 +7647,29 @@ extract_ref (location_t loc, const constexpr_ctx *ctx, tree T, tree r,
       if (adju != error_mark_node
 	  && adjt != error_mark_node
 	  && is_convertible (adju, adjt)
-	  && (!var_p || is_constant_expression (r)))
+	  && (!var_p
+	      /* DECL_INITIALIZED_BY_CONSTANT_EXPRESSION_P is already set even
+		 though we haven't yet fully processed the initializer.  Check
+		 DECL_INITIAL only after decl_constant_var_p since it can
+		 instantiate.  */
+	      || (decl_constant_var_p (r) && DECL_INITIAL (r))
+	      || cxx_constexpr_in_eval_lifetime_p (ctx, r)))
 	{
 	  if (TYPE_REF_P (TREE_TYPE (r)))
 	    {
-	      r = DECL_INITIAL (r);
-	      r = maybe_get_reference_referent (r);
-	      gcc_checking_assert (!TYPE_REF_P (TREE_TYPE (r)));
+	      bool nc = false, ovf = false;
+	      tree jt = NULL_TREE;
+	      r = cxx_eval_constant_expression (ctx, convert_from_reference (r),
+						vc_glvalue, &nc, &ovf, &jt);
+	      if (nc || jt)
+		goto throw_;
+	      gcc_checking_assert (!TYPE_P (r));
 	    }
-	  return build_address (r);
+	  return build_nop (T, build_address (r));
 	}
     }
 
+throw_:
   return throw_exception (loc, ctx, "value cannot be extracted", fun,
 			  non_constant_p, jump_target);
 }
@@ -8104,6 +8123,12 @@ process_metafunction (const constexpr_ctx *ctx, tree fun, tree call,
       default:
 	gcc_unreachable ();
       }
+
+  /* Some of the eval_ functions build new trees and in a template
+     that could produce template trees.  The subsequent evaluation
+     cannot process such trees, though, so force a non-template
+     context.  This assumes that the call is not instantiation-dependent.  */
+  processing_template_decl_sentinel ptds;
 
   switch (minfo->code)
     {

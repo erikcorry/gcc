@@ -2019,9 +2019,16 @@ private:
        #define NAME 42
      and other bases but not negative numbers, parentheses or e.g.
        #define NAME 1 << 7
-     as doing so would require a parser.  */
-  tree consider_macro (cpp_macro *macro) const
+     as doing so would require a parser.
+     Also handle the case where MACRO's definition is a single identifier
+     that is itself a macro name (e.g. "#define O_CREAT _FCREAT"), by
+     following the chain of aliases.  */
+  tree consider_macro (cpp_macro *macro, int depth = 0) const
   {
+    /* UInteger option variables are stored as int, so "depth" must be signed
+       to avoid a signed/unsigned comparison here. */
+    gcc_assert (depth >= 0);
+
     if (macro->paramc > 0)
       return NULL_TREE;
     if (macro->kind != cmk_macro)
@@ -2029,7 +2036,20 @@ private:
     if (macro->count != 1)
       return NULL_TREE;
     const cpp_token &tok = macro->exp.tokens[0];
-    if (tok.type != CPP_NUMBER)
+    if (tok.type == CPP_NAME)
+      {
+	/* Limit recursion.  */
+	if (depth >= param_analyzer_max_macro_alias_depth)
+	  return NULL_TREE;
+
+	cpp_hashnode *alias = tok.val.node.node;
+	if (cpp_macro_p (alias))
+	  return consider_macro (alias->value.macro, depth + 1);
+
+	/* Not a simple alias.  */
+	return NULL_TREE;
+      }
+    else if (tok.type != CPP_NUMBER)
       return NULL_TREE;
 
     cpp_reader *old_parse_in = parse_in;
@@ -3356,11 +3376,6 @@ c_parser_declaration_or_fndef (c_parser *parser, bool fndef_ok,
       if (nested && specs->declspec_il == cdil_none)
 	{
 	  tree decl = current_function_decl;
-	  /* Mark nested functions as needing static-chain initially.
-	     lower_nested_functions will recompute it but the
-	     DECL_STATIC_CHAIN flag is also used before that happens,
-	     by initializer_constant_valid_p.  See gcc.dg/nested-fn-2.c.  */
-	  DECL_STATIC_CHAIN (decl) = 1;
 	  add_stmt (fnbody);
 	  finish_function (endloc);
 	  c_pop_function_context ();
@@ -13502,12 +13517,15 @@ c_parser_postfix_expression (c_parser *parser)
 		|| (stdc_rid == C_BUILTIN_STDC_BIT_CEIL && integer_onep (arg)))
 	      expr.value = build_int_cst (type, 0);
 	    else
-	      expr.value
-		= build2_loc (loc, LSHIFT_EXPR, type,
-			      build_int_cst (type,
-					     (stdc_rid
-					      == C_BUILTIN_STDC_BIT_CEIL
-					      ? 2 : 1)), expr.value);
+	      {
+		expr.value
+		  = build2_loc (loc, LSHIFT_EXPR, type,
+				build_int_cst (type,
+					       (stdc_rid
+						== C_BUILTIN_STDC_BIT_CEIL
+						? 2 : 1)), expr.value);
+		suppress_warning (expr.value, OPT_Wshift_count_negative);
+	      }
 	    if (stdc_rid == C_BUILTIN_STDC_BIT_CEIL)
 	      expr.value = build3_loc (loc, COND_EXPR, type,
 				       build2_loc (loc, LE_EXPR,

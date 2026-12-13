@@ -1,3 +1,2109 @@
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-12-03  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR target/128913
+	* gcc.target/aarch64/sve/pr128913.c: New test.
+	* gcc.target/aarch64/sve/pr128913_2.c: Likewise.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-12-01  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128919
+	* gcc.dg/pr128919.c: New test.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-26  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR rtl-optimization/128885
+	* gcc.dg/torture/pr128885.c: New test.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-20  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128641
+	* gcc.dg/torture/pr128641-3.c: New test.
+	* gcc.dg/torture/pr128641-4.c: Likewise.
+	* gcc.dg/torture/pr128641-5.c: Likewise.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-19  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128641
+	* gcc.dg/torture/pr128641.c: New test.
+	* gcc.dg/torture/pr128641-2.c: Likewise.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-18  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128269
+	* gcc.dg/torture/pr128269.c: New test.
+	* gcc.dg/tree-ssa/pr128269.c: New test.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-17  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128588
+	* gcc.dg/torture/pr128588.c: New test.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-17  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128580
+	* gcc.dg/torture/pr128580.c: New test.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-17  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128424
+	* gcc.dg/torture/pr128424.c: New test.
+	* gcc.dg/tree-ssa/loop-unswitch-trap-1.c: New test.
+	* gcc.dg/tree-ssa/loop-unswitch-trap-2.c: New test.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-17  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128147
+	* g++.dg/torture/pr128147.C: New test.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-17  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR target/128284
+	* gcc.target/aarch64/pr128284.c: New test.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-03  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128406
+	* gcc.target/aarch64/pr128406.c: New test.
+	* gcc.target/i386/pr128406.c: New test.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-11-02  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/128013
+	* gcc.dg/torture/pr128013.c: New test.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-08-19  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR target/126597
+	* gcc.target/aarch64/pr126597.c: New test.
+
+2026-12-11  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-08-04  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR middle-end/116815
+	* gcc.target/aarch64/pr116815-4.c: New test.
+
+2026-12-11  Richard Earnshaw  <rearnsha@arm.com>
+
+	Backported from master:
+	2026-12-10  Richard Earnshaw  <rearnsha@arm.com>
+
+	PR target/129436
+	* lib/target-supports.exp (check_effective_target_arm_eabi_eh): New
+	target check.
+	* g++.dg/eh/pr129436.C: New test.
+	* g++.dg/eh/pr119507.C: Change skip from arm_eabi to arm_eabi_eh.
+
+2026-12-11  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-11-05  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	PR testsuite/124872
+	* lib/target-supports.exp (check_effective_target_checking): New
+	effective target.
+	* gcc.dg/plugin/crash-test-nested-ice.c: Require checking.
+	* gcc.dg/plugin/crash-test-nested-write-through-null.c: Likewise.
+
+2026-12-10  Marek Polacek  <polacek@redhat.com>
+
+	Backported from master:
+	2026-12-10  Marek Polacek  <polacek@redhat.com>
+
+	PR c++/128850
+	* g++.dg/reflect/template_arguments_of4.C: New test.
+
+2026-12-10  Robin Dapp  <robin.dapp@oss.qualcomm.com>
+
+	Backported from master:
+	2026-11-30  Robin Dapp  <robin.dapp@oss.qualcomm.com>
+
+	PR target/129054
+	* gcc.target/riscv/rvv/autovec/pr129054.c: New test.
+
+2026-12-10  Marek Polacek  <polacek@redhat.com>
+
+	Backported from master:
+	2026-12-10  Marek Polacek  <polacek@redhat.com>
+
+	PR c++/128425
+	* g++.dg/reflect/constant_of7.C: Adjust the expected result of
+	is_object.  Remove a stale comment.
+	* g++.dg/reflect/reflect_constant_array1.C: Adjust the expected
+	result of is_variable.  Test is_object.  Uncomment a test.
+	* g++.dg/reflect/reflect_constant_string1.C: Adjust the expected
+	result of is_variable.  Test is_object.
+	* g++.dg/reflect/has_identifier4.C: New test.
+	* g++.dg/reflect/reflect_constant_array12.C: New test.
+	* g++.dg/reflect/reflect_constant_string3.C: New test.
+
+2026-12-10  Eric Botcazou  <ebotcazou@adacore.com>
+
+	* gnat.dg/aggr37.adb: New test.
+
+2026-12-09  Marek Polacek  <polacek@redhat.com>
+
+	PR c++/126870
+	* g++.dg/reflect/extract15.C: New test.
+
+2026-12-08  Vineet Gupta  <vineet.gupta@linux.dev>
+
+	Backported from master:
+	2026-11-17  Vineet Gupta  <vineet.gupta@linux.dev>
+
+	PR c/128789
+	* gcc.target/i386/addr-space-7.c: New test.
+
+2026-12-08  Harald Anlauf  <anlauf@gmx.de>
+
+	Backported from master:
+	2026-12-07  Harald Anlauf  <anlauf@gmx.de>
+
+	PR fortran/129351
+	* gfortran.dg/init_flag_21.f90: New test.
+
+2026-12-08  liuhongt  <hongtao.liu@intel.com>
+
+	Backported from master:
+	2026-12-08  liuhongt  <hongtao.liu@intel.com>
+
+	PR tree-optimization/129248
+	* gcc.dg/torture/pr129248.c: New test.
+	* gcc.target/i386/pr129248.c: New test.
+
+2026-12-06  Martin Uecker  <uecker@tugraz.at>
+
+	Backported from master:
+	2026-11-08  Martin Uecker  <uecker@tugraz.at>
+
+	PR c/128335
+	* gcc.dg/pr128335.c: New test.
+
+2026-12-06  Martin Uecker  <uecker@tugraz.at>
+
+	PR c/128760
+	PR c/128518
+	* gcc.dg/pr128760.c: New test.
+	* gcc.dg/pr128518.c: Add dg-effective-target.
+	* gcc.dg/pr128518-2.c: New test.
+	* gcc.dg/Wreturn-nested-4.c: New test.
+
+2026-12-05  Harald Anlauf  <anlauf@gmx.de>
+
+	Backported from master:
+	2026-12-04  Harald Anlauf  <anlauf@gmx.de>
+
+	PR fortran/129272
+	* gfortran.dg/move_alloc_11.f90: Adjust error messages.
+	* gfortran.dg/move_alloc_21.f90: New test.
+	* gfortran.dg/move_alloc_22.f90: New test.
+
+2026-12-04  Christophe Lyon  <christophe.lyon@arm.com>
+
+	Backported from master:
+	2026-11-18  Christophe Lyon  <christophe.lyon@arm.com>
+
+	PR target/128039
+	* gcc.target/arm/pch/arm-pch.exp: New test driver.
+	* gcc.target/arm/pch/pr128039.c: New test.
+	* gcc.target/arm/pch/pr128039.hs: New test.
+
+2026-12-04  Christophe Lyon  <christophe.lyon@arm.com>
+
+	Backported from master:
+	2026-11-18  Christophe Lyon  <christophe.lyon@arm.com>
+
+	* g++.target/arm/mve.exp: Add -save-temps to DEFAULT_CFLAGS.
+	* gcc.target/arm/mve/mve.exp: Likewise.
+	* gcc.target/arm/simd/simd.exp: Likewise.
+	* gcc.target/arm/mve/intrinsics/vadcq-check-carry.c: Add
+	-save-temps.
+	* gcc.target/arm/mve/mve_vpt.c: Likewise.
+	* gcc.target/arm/mve/pr122858.c: Likewise.
+	* gcc.target/arm/simd/mve-compare-1.c: Likewise.
+	* gcc.target/arm/simd/mve-compare-2.c: Likewise.
+	* gcc.target/arm/simd/mve-compare-3.c: Likewise.
+	* gcc.target/arm/simd/mve-compare-scalar-1.c: Likewise.
+	* gcc.target/arm/simd/mve-vabs.c: Likewise.
+	* gcc.target/arm/simd/mve-vand.c: Likewise.
+	* gcc.target/arm/simd/mve-vbic.c: Likewise.
+	* gcc.target/arm/simd/mve-vcmp-f16.c: Likewise.
+	* gcc.target/arm/simd/mve-vcmp-f32-2.c: Likewise.
+	* gcc.target/arm/simd/mve-vcmp-f32.c: Likewise.
+	* gcc.target/arm/simd/mve-vcmp.c: Likewise.
+	* gcc.target/arm/simd/mve-veor.c: Likewise.
+	* gcc.target/arm/simd/mve-vld2.c: Likewise.
+	* gcc.target/arm/simd/mve-vld4.c: Likewise.
+	* gcc.target/arm/simd/mve-vmvn.c: Likewise.
+	* gcc.target/arm/simd/mve-vneg.c: Likewise.
+	* gcc.target/arm/simd/mve-vorn.c: Likewise.
+	* gcc.target/arm/simd/mve-vorr.c: Likewise.
+	* gcc.target/arm/simd/mve-vshl.c: Likewise.
+	* gcc.target/arm/simd/mve-vshr.c: Likewise.
+	* lib/target-supports.exp (arm_v8_1m_mve_fp_ok, arm_v8_1m_mve_ok)
+	(arm_v8_1m_mve_nofp_ok): Remove -save-temps.
+
+2026-12-04  Eric Botcazou  <ebotcazou@adacore.com>
+
+	* gcc.dg/sso-23.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-12-03  Jakub Jelinek  <jakub@redhat.com>
+
+	PR rtl-optimization/129193
+	* gcc.dg/pr129193.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-12-03  Jakub Jelinek  <jakub@redhat.com>
+
+	PR rtl-optimization/129222
+	* gcc.dg/pr129222.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-12-02  Jakub Jelinek  <jakub@redhat.com>
+
+	PR rtl-optimization/129010
+	* gcc.dg/pr129010.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-12-02  Jakub Jelinek  <jakub@redhat.com>
+
+	PR rtl-optimization/129169
+	* gcc.dg/torture/pr129169.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-30  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/126460
+	* gcc.dg/torture/pr126460.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-29  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/129090
+	* gcc.dg/pr129090.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-28  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/129081
+	* gcc.dg/bitint-156.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-28  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/129091
+	* gcc.dg/pr129091.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-27  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/128930
+	* gcc.dg/bitint-155.c: New test.
+
+2026-12-04  Mishmish Dev  <mishmish@mishmish.dev>
+
+	Backported from master:
+	2026-11-27  Mishmish Dev  <mishmish@mishmish.dev>
+
+	PR c++/124977
+	* g++.dg/cpp26/decomp-pack-unused.C: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-27  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/128699
+	PR middle-end/128982
+	* gcc.dg/bitint-153.c: New test.
+	* gcc.dg/bitint-154.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-27  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/128994
+	* gcc.dg/bitint-152.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-26  Jakub Jelinek  <jakub@redhat.com>
+
+	PR c++/128970
+	* g++.dg/opt/pr128970.C: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-26  Jakub Jelinek  <jakub@redhat.com>
+
+	PR c/128554
+	* gcc.dg/pr128554.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-25  Jakub Jelinek  <jakub@redhat.com>
+
+	PR c/128184
+	* gcc.dg/bitint-149.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-20  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/128869
+	* gcc.dg/bitint-150.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-20  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/128302
+	* gcc.dg/builtin-clear-padding-3.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-20  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/128302
+	* gcc.dg/builtin-clear-padding-4.c: New test.
+
+2026-12-04  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-11-17  Jakub Jelinek  <jakub@redhat.com>
+
+	PR c++/128508
+	* g++.dg/ext/is_invocable8.C: New test.
+
+2026-12-04  Hu, Lin1  <lin1.hu@intel.com>
+
+	Backported from master:
+	2026-12-04  Hu, Lin1  <lin1.hu@intel.com>
+
+	PR target/129188
+	* gcc.target/i386/pr126676.c: Add scan-assembler-not for "ctest".
+	* gcc.target/i386/pr129188-1.c: New test.
+	* gcc.target/i386/pr129188-2.c: Ditto.
+	* gcc.target/i386/pr129188-3.c: Ditto.
+	* gcc.target/i386/pr129188-4.c: Ditto.
+
+2026-12-03  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-24  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128960
+	* gcc.target/i386/pr128960-1.c: New test.
+	* gcc.target/i386/pr128960-2.c: Ditto.
+
+2026-12-03  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-12-03  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	PR target/122965
+	* gcc.target/arm/epilog-1.c: Expect UBFX and ADD for
+	armv8.1-m.main.
+
+2026-12-03  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-10-07  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	PR analyzer/125265
+	* gcc.dg/analyzer/named-constants-via-macros-alias.c: New test.
+
+2026-12-01  Hongyu Wang  <hongyu.wang@intel.com>
+
+	Backported from master:
+	2026-12-01  Hongyu Wang  <hongyu.wang@intel.com>
+
+	PR target/129020
+	* gcc.target/i386/pr129020.c: New test.
+
+2026-11-30  Jeff Law  <jeffreyalaw@gmail.com>
+
+	Backported from master:
+	2026-11-25  Jeff Law  <jeffreyalaw@gmail.com>
+
+	PR rtl-optimization/128997
+	* gcc.dg/torture/pr128997.c: New test.
+
+2026-11-26  Eric Botcazou  <ebotcazou@adacore.com>
+
+	* gnat.dg/specs/aggr13.ads: New test.
+	* gnat.dg/specs/aggr13_pkg.ads: New helper.
+
+2026-11-26  Hongyu Wang  <hongyu.wang@intel.com>
+
+	Backported from master:
+	2026-11-26  Hongyu Wang  <hongyu.wang@intel.com>
+
+	PR target/128985
+	* gcc.target/i386/avx10_2-comibf-1.c: Adjust scan.
+	* gcc.target/i386/avx10_2-comibf-3.c: Likewise.
+	* gcc.target/i386/avx10_2-comibf-2.c: Test NaN.
+	* gcc.target/i386/avx10_2-comibf-5.c: New test.
+	* gcc.target/i386/avx10_2-comibf-6.c: Likewise.
+
+2026-11-25  Marek Polacek  <polacek@redhat.com>
+
+	Backported from master:
+	2026-07-02  Marek Polacek  <polacek@redhat.com>
+
+	PR c++/125819
+	* g++.dg/reflect/members_of17.C: New test.
+
+2026-11-25  Jeff Law  <jeffreyalaw@gmail.com>
+
+	Backported from master:
+	2026-11-21  Jeff Law  <jeffreyalaw@gmail.com>
+
+	PR rtl-optimization/128910
+	* gcc.dg/torture/pr128910.c: New test.
+
+2026-11-25  Eric Botcazou  <ebotcazou@adacore.com>
+
+	* gcc.dg/sso-22.c: Fix incorrect PR reference.
+
+2026-11-25  Jakub Jelinek  <jakub@redhat.com>
+
+	* gcc.dg/sso-22.c: Add dg-add-options float16 directive.
+
+2026-11-24  Martin Jambor  <mjambor@suse.cz>
+
+	Backported from master:
+	2026-11-03  Martin Jambor  <mjambor@suse.cz>
+
+	PR ipa/128106
+	* g++.dg/ipa/pr128106.C: New test.
+
+2026-11-24  Eric Botcazou  <ebotcazou@adacore.com>
+
+	* gcc.dg/sso-22.c: New test.
+
+2026-11-24  Sendao Yan  <yansendao@126.com>
+
+	* gcc.target/aarch64/sve2/acle/general/whilelt_1.c: Likewise.
+	* gcc.target/aarch64/sve2/acle/general/whilele_1.c: Likewise.
+
+2026-11-24  Igor Shevlyakov  <igor@tachyum.com>
+
+	Backported from master:
+	2026-10-27  Igor Shevlyakov  <igor@tachyum.com>
+
+	* gcc.dg/torture/pr128080.c: Skip at -O0.
+
+2026-11-24  Igor Shevlyakov  <igor@tachyum.com>
+
+	Backported from master:
+	2026-10-24  Igor Shevlyakov  <igor@tachyum.com>
+
+	PR tree-optimization/128080
+	* gcc.dg/torture/pr128080.c: New test.
+	* gcc.dg/torture/pr128080-2.c: New test.
+
+2026-11-23  Igor Shevlyakov  <igor@tachyum.com>
+
+	Backported from master:
+	2026-10-26  Igor Shevlyakov  <igor@tachyum.com>
+
+	PR tree-optimization/128142
+	* gcc.dg/torture/pr128142.c: New test.
+	* gcc.target/aarch64/pr128142.c: New test.
+
+2026-11-23  Jeff Law  <jeffreyalaw@gmail.com>
+
+	Backported from master:
+	2026-11-21  Jeff Law  <jeffreyalaw@gmail.com>
+
+	PR target/128906
+	* gcc.target/h8300/pr128906.c: New test.
+	* gcc.target/h8300/pr128906-2.c: New test.
+
+2026-11-23  Hongyu Wang  <hongyu.wang@intel.com>
+
+	Backported from master:
+	2026-11-23  Hongyu Wang  <hongyu.wang@intel.com>
+
+	PR target/128911
+	* gcc.target/i386/pr128911-1.c: New test.
+	* gcc.target/i386/pr128911-2.c: Likewise.
+	* gcc.target/i386/pr128911-3.c: Likewise.
+
+2026-11-22  Ard Biesheuvel  <ardb@kernel.org>
+
+	Backported from master:
+	2026-11-22  Ard Biesheuvel  <ardb@kernel.org>
+
+	* gcc.target/i386/record-mcount-2.c: New test.
+
+2026-11-22  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-18  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128836
+	* gcc.target/i386/pr128836.c: New test.
+
+2026-11-22  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-18  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128533
+	* gcc.target/i386/pr128533.c: New test.
+
+2026-11-22  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-16  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128751
+	* gcc.target/i386/pr128751.c: New test.
+
+2026-11-22  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-16  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128670
+	* gcc.target/i386/pr128670.c: New test.
+
+2026-11-22  Guo Jie  <guojie@loongson.cn>
+
+	Backported from master:
+	2026-11-22  Guo Jie  <guojie@loongson.cn>
+
+	* gcc.target/loongarch/vector/lsx/vbit-imm-range.c: New test.
+
+2026-11-20  Steven G. Kargl  <kargl@gcc.gnu.org>
+
+	Backported from master:
+	2026-11-19  Steven G. Kargl  <kargl@gcc.gnu.org>
+
+	PR fortran/128682
+	* gfortran.dg/transpose_reshape_char.f90: New test.
+
+2026-11-20  Avinash Jayakar  <avinashd@linux.ibm.com>
+
+	Backported from master:
+	2026-11-05  Avinash Jayakar  <avinashd@linux.ibm.com>
+
+	* gcc.target/powerpc/acmp-tst.cc: New test.
+	* gcc.target/powerpc/acmp-tst-32bit.cc: New test.
+	* gcc.target/powerpc/acmp-tst-indexed.cc: New test.
+	* gcc.target/powerpc/powerpc.exp: Accept c++ tests.
+
+2026-11-20  Hongyu Wang  <hongyu.wang@intel.com>
+
+	Backported from master:
+	2026-11-18  Hongyu Wang  <hongyu.wang@intel.com>
+
+	PR target/128770
+	* gcc.target/i386/pr128770.c: New test.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-10-24  Tamar Christina  <tamar.christina@arm.com>
+
+	* gcc.target/aarch64/cpunative/native_cpu_16.c: Update the expected
+	architecture and extensions for the generic Armv9 fallback.
+	* gcc.target/aarch64/cpunative/native_cpu_17.c: Likewise.
+	* gcc.target/aarch64/cpunative/native_cpu_34.c: Likewise.
+	* gcc.target/aarch64/cpunative/info_37: New cpuinfo fixture for an
+	unknown CPU with SVE2.1 and missing Armv9 baseline features.
+	* gcc.target/aarch64/cpunative/info_38: New cpuinfo fixture for an
+	unknown CPU without SVE2.
+	* gcc.target/aarch64/cpunative/info_41: New cpuinfo fixture for an
+	unknown CPU with SVE2 and all reportable Armv9-A baseline features.
+	* gcc.target/aarch64/cpunative/native_cpu_37.c: New test.
+	* gcc.target/aarch64/cpunative/native_cpu_38.c: New test.
+	* gcc.target/aarch64/cpunative/native_cpu_39.c: New test.
+	* gcc.target/aarch64/cpunative/native_cpu_40.c: New test.
+	* gcc.target/aarch64/cpunative/native_cpu_41.c: New test.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-07-29  Tamar Christina  <tamar.christina@arm.com>
+
+	PR tree-optimization/126465
+	* gcc.target/aarch64/sve/cond_fma.c: New test.
+	* gcc.target/aarch64/sve/cond_fma_neg_addend.c: New test.
+	* gcc.target/aarch64/sve/cond_fms.c: New test.
+	* gcc.target/aarch64/sve/cond_fnma.c: New test.
+	* gcc.target/aarch64/sve/cond_fnms.c: New test.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-08-04  Tamar Christina  <tamar.christina@arm.com>
+
+	PR tree-optimization/126592
+	* gcc.target/aarch64/pr126592.c: New test.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-08-04  Tamar Christina  <tamar.christina@arm.com>
+
+	PR tree-optimization/126593
+	* gcc.target/aarch64/pr126593.c: New test.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-11-12  Tamar Christina  <tamar.christina@arm.com>
+
+	PR target/128665
+	* gcc.target/aarch64/sve/vect-revectorize-ptest-1.c: New test.
+
+2026-11-19  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-10-26  Tamar Christina  <tamar.christina@arm.com>
+
+	PR tree-optimization/128095
+	* gcc.dg/vect/pr128095.c: New test.
+
+2026-11-17  Harald Anlauf  <anlauf@gmx.de>
+
+	Backported from master:
+	2026-11-16  Harald Anlauf  <anlauf@gmx.de>
+
+	PR fortran/128664
+	* gfortran.dg/bind_c_assumed_rank.f90: New test.
+
+2026-11-17  Jeff Law  <jeffreyalaw@gmail.com>
+
+	Backported from master:
+	2026-11-01  Jeff Law  <jeffreyalaw@gmail.com>
+
+	PR target/127908
+	* gcc.target/riscv/pr127908.c: New test.
+
+2026-11-17  Jeff Law  <jeffreyalaw@gmail.com>
+
+	Backported from master:
+	2026-11-17  Jeff Law  <jeffreyalaw@gmail.com>
+
+	PR rtl-optimization/128738
+	* gcc.dg/torture/pr128738.c: New test.
+
+2026-11-16  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-12  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128373
+	* gdc.dg/target/i386/targetinfo_CET.d: Check for
+	the exact value 3 and for GNU_CET.
+	* gdc.dg/target/i386/targetinfo_CET_check.d: New test.
+
+2026-11-16  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-09  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128437
+	* g++.target/i386/pr128437.C: New test.
+	* g++.target/i386/pr128437-1.C: New test.
+
+2026-11-16  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-06  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/125932
+	* gcc.target/i386/pr125932-1.c: New test.
+	* gcc.target/i386/pr125932-2.c: Ditto.
+
+2026-11-15  Eric Botcazou  <ebotcazou@adacore.com>
+
+	* gnat.dg/aggr36.adb: New test.
+
+2026-11-15  Martin Uecker  <uecker@tugraz.at>
+
+	Backported from master:
+	2026-11-09  Martin Uecker  <uecker@tugraz.at>
+
+	PR c/128518
+	* gcc.dg/pr128518.c: New test.
+
+2026-11-14  liuhongt  <hongtao.liu@intel.com>
+
+	Backported from master:
+	2026-11-12  liuhongt  <hongtao.liu@intel.com>
+
+	PR target/128640
+	* gcc.target/i386/pr128640-1.c: New test.
+	* gcc.target/i386/pr128640-2.c: New test.
+	* gcc.target/i386/pr128640-3.c: New test.
+
+2026-11-13  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	Backported from master:
+	2026-10-26  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	PR modula2/127991
+	* gm2.dg/dump/pim/pass/anonymousconst.mod: New test.
+	* gm2.dg/dump/pim/pass/dg-dump-pim-pass.exp: New test.
+	Authored-by: Yongqiang Tian <yqtian668@gmail.com>
+
+2026-11-13  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	Backported from master:
+	2026-09-29  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	PR modula2/127657
+	* gm2.dg/spell/iso/fail/valspell.mod: New test.
+	* gm2.dg/spell/iso/fail/valspell2.mod: New test.
+	* gm2.dg/spell/iso/fail/valspell3.mod: New test.
+
+2026-11-13  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	Backported from master:
+	2026-09-26  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	PR modula2/127622
+	* gm2.dg/spell/iso/fail/badspelltype.mod: New test.
+	* gm2.dg/spell/iso/fail/badspelltype2.mod: New test.
+
+2026-11-13  Christophe Lyon  <christophe.lyon@arm.com>
+
+	Backported from master:
+	2026-11-02  Christophe Lyon  <christophe.lyon@arm.com>
+
+	* g++.dg/modules/modules.exp: Reset module_do between ungrouped
+	tests.
+
+2026-11-13  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	Backported from master:
+	2026-09-25  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	PR modula2/127567
+	* gm2/imports/fail/tinybadimport.mod: New test.
+	* gm2/imports/run/pass/tinygoodimport.mod: New test.
+
+2026-11-13  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	Backported from master:
+	2026-09-22  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	PR modula2/127554
+	* gm2.dg/spell/iso/fail/constaggregate.mod: New test.
+
+2026-11-13  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	Backported from master:
+	2026-09-11  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	* gm2/iso/run/pass/testclock2.mod: Remove ability to
+	change the system clock.
+
+2026-11-12  Harald Anlauf  <anlauf@gmx.de>
+
+	Backported from master:
+	2026-10-30  Harald Anlauf  <anlauf@gmx.de>
+
+	PR fortran/128042
+	* gfortran.dg/transfer_simplify_17.f90: New test.
+
+2026-11-12  Harald Anlauf  <anlauf@gmx.de>
+
+	Backported from master:
+	2026-10-25  Harald Anlauf  <anlauf@gmx.de>
+
+	PR fortran/127892
+	* gfortran.dg/transfer_simplify_16.f90: New test.
+
+2026-11-12  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	PR modula2/125129
+	* gm2/exceptions/run/pass/exceptions-run-pass.exp: Use
+	gm2_target_compiler rather than target_compile.
+	* lib/gm2.exp (gm2_target_compile_default): Check
+	check_effective_target_pie and append -fPIE if necessary.
+
+2026-11-11  David Faust  <david.faust@oss.qualcomm.com>
+
+	Backported from master:
+	2026-11-10  David Faust  <david.faust@oss.qualcomm.com>
+
+	PR target/128440
+	* gcc.target/bpf/memmove-5.c: New test.
+	* gcc.target/bpf/memmove-6.c: New test.
+	* gcc.target/bpf/memmove-7.c: New test.
+
+2026-11-10  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-11-10  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	PR testsuite/124262
+	* gcc.dg/fold-round-1.c: Require c99_runtime.
+
+2026-11-09  Martin Jambor  <mjambor@suse.cz>
+
+	Backported from master:
+	2026-10-26  Martin Jambor  <mjambor@suse.cz>
+
+	PR ipa/127967
+	* gcc.dg/ipa/pr127967.c: New test.
+
+2026-11-08  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-03  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128409
+	* gcc.target/i386/pr128409-1.c: New test.
+	* gcc.target/i386/pr128409-2.c: Ditto.
+
+2026-11-08  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-03  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128373
+	* gcc.target/i386/pr128373-1.c: New test.
+	* gcc.target/i386/pr128373-2.c: Ditto.
+
+2026-11-08  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-02  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128360
+	* gcc.target/i386/pr128360-1.c: New test.
+	* gcc.target/i386/pr128360-2.c: Ditto.
+	* gcc.target/i386/pr128360-3.c: Ditto.
+
+2026-11-08  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-02  Uros Bizjak  <ubizjak@gmail.com>
+
+	* gcc.target/i386/pconfig-1.c (PCONFIG_KEY_PROGRAM):
+	Change to 0x00.
+
+2026-11-08  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-11-02  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128283
+	* gcc.target/i386/pr128283-1.c: New test.
+	* gcc.target/i386/pr128283-2.c: Ditto.
+
+2026-11-08  Andrea Boido  <andrea.boido@vector.com>
+
+	* gnat.dg/membership_real1.adb: New test.
+
+2026-11-08  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	Backported from master:
+	2026-06-03  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	PR modula2/125512
+	* gm2.dg/spell/iso/fail/badmodule.mod: New test.
+	* gm2.dg/spell/iso/fail/badrecord.mod: New test.
+	* gm2.dg/spell/iso/fail/color.def: New test.
+
+2026-11-08  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	Backported from master:
+	2026-05-05  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	PR modula2/120189
+	* gm2/examples/cppcallingm2/run/pass/README: New test.
+	* gm2/examples/cppcallingm2/run/pass/a.def: New test.
+	* gm2/examples/cppcallingm2/run/pass/a.mod: New test.
+	* gm2/examples/cppcallingm2/run/pass/b.def: New test.
+	* gm2/examples/cppcallingm2/run/pass/b.mod: New test.
+	* gm2/examples/cppcallingm2/run/pass/c.def: New test.
+	* gm2/examples/cppcallingm2/run/pass/c.mod: New test.
+	* gm2/examples/cppcallingm2/run/pass/test.cc: New test.
+
+2026-11-07  Kewen Lin  <linkewen@hygon.cn>
+
+	Backported from master:
+	2026-10-23  Kewen Lin  <linkewen@hygon.cn>
+		    Zhizheng Yang  <yangzhizheng@hygon.cn>
+		    Yushuai Xing  <xingyushuai@hygon.cn>
+
+	* gcc.target/i386/vectorize-hvml-1.c: New test.
+	* gcc.target/i386/vectorize-hvml-2.c: Likewise.
+	* gcc.target/i386/vectorize-hvml-3.c: Likewise.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-21  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/128069
+	* gcc.dg/vect/bb-slp-pr128069.c: New testcase.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-21  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/128054
+	* gcc.dg/torture/pr128054.c: New testcase.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-21  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/128051
+	* gcc.dg/torture/pr128051.c: New testcase.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-20  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/128008
+	* gcc.dg/torture/pr128008.c: New testcase.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-20  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127978
+	* gcc.dg/vect/vect-simd-21.c: New testcase.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-21  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127975
+	* gcc.dg/vect/vect-simd-22.c: New testcase.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-19  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127966
+	* gcc.dg/torture/pr127966.c: New testcase.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-11-03  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127924
+	* gcc.target/i386/vect-simd-clone-avx512-4.c: New test.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-20  Richard Biener  <rguenther@suse.de>
+
+	PR lto/127922
+	* gcc.dg/lto/bitint-lto-1_0.c: New testcase.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-14  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127877
+	* gcc.dg/vect/vect-pr127877.c: New testcase.
+
+2026-11-06  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-10-19  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	PR tree-optimization/127876
+	* gcc.dg/vect/vect-pr127876-1.c: Add -fno-associative-math.
+
+2026-11-06  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-14  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127876
+	* gcc.dg/vect/vect-pr127876-1.c: New testcase.
+	* gcc.dg/vect/vect-pr127876-2.c: Likewise.
+
+2026-11-06  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-11-06  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	PR middle-end/127848
+	* gcc.dg/pr127848-4.c: Check for a tail call to baz instead of qux.
+	* gcc.dg/pr127848-5.c: Likewise.
+
+2026-11-05  David Faust  <david.faust@oss.qualcomm.com>
+
+	Backported from master:
+	2026-11-05  David Faust  <david.faust@oss.qualcomm.com>
+
+	PR target/128440
+	* gcc.target/bpf/memmove-3.c: New.
+	* gcc.target/bpf/memmove-4.c: New.
+
+2026-11-04  Siddhesh Poyarekar  <siddhesh@gotplt.org>
+
+	Backported from master:
+	2026-10-19  Siddhesh Poyarekar  <siddhesh@gotplt.org>
+
+	PR tree-optimization/127899
+	* gcc.dg/builtin-dynamic-object-size-pr127899-1.c: New test.
+	* gcc.dg/builtin-dynamic-object-size-pr127899-2.c: Likewise.
+	* gcc.dg/builtin-dynamic-object-size-pr127899-3.c: Likewise.
+
+2026-11-03  Eric Botcazou  <ebotcazou@adacore.com>
+
+	PR tree-optimization/127475
+	* gnat.dg/specs/vect1.ads: New test.
+
+2026-11-03  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127475
+	* gcc.dg/vect/vect-pr127475.c: New testcase.
+
+2026-11-03  Hongyu Wang  <hongyu.wang@intel.com>
+
+	PR target/128388
+	* gcc.target/i386/pr128388.c: New test.
+
+2026-11-01  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-10-30  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128310
+	* gcc.target/i386/pr128310.c: New test.
+
+2026-11-01  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-10-30  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128270
+	* gcc.target/i386/pr128270-1.c: New test.
+	* gcc.target/i386/pr128270-2.c: Ditto.
+	* gcc.target/i386/pr128270-3.c: Ditto.
+	* gcc.target/i386/pr128270-4.c: Ditto.
+
+2026-11-01  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-10-29  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/128271
+	* gcc.target/i386/pr128271-1.c: New test.
+	* gcc.target/i386/pr128271-2.c: Ditto.
+
+2026-10-29  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-21  Jakub Jelinek  <jakub@redhat.com>
+
+	PR c++/127766
+	* g++.dg/ext/builtin-structured-binding-size2.C: Expect different
+	diagnostics.
+	* g++.dg/ext/builtin-structured-binding-size7.C: New test.
+
+2026-10-29  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-20  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/128003
+	* gcc.dg/torture/bitint-113.c: New test.
+
+2026-10-29  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-20  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/127965
+	* gcc.dg/pr127965-1.c: New test.
+	* gcc.dg/pr127965-2.c: New test.
+	* gcc.target/i386/pr127965-1.c: New test.
+	* gcc.target/i386/pr127965-2.c: New test.
+
+2026-10-29  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-20  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/127905
+	* gcc.dg/torture/bitint-114.c: New test.
+
+2026-10-29  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-19  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/127904
+	* gcc.dg/torture/bitint-111.c: New test.
+
+2026-10-29  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-17  Jakub Jelinek  <jakub@redhat.com>
+
+	PR testsuite/127945
+	* g++.dg/cpp26/literals1.C: Drop bogus { target c++23 } from dg-error.
+	* g++.dg/cpp26/literals2.C: Likewise.
+
+2026-10-29  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-13  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/127848
+	* gcc.dg/pr127848-1.c: New test.
+	* gcc.dg/pr127848-2.c: New test.
+	* gcc.dg/pr127848-3.c: New test.
+	* gcc.dg/pr127848-4.c: New test.
+	* gcc.dg/pr127848-5.c: New test.
+
+2026-10-29  Vineet Gupta  <vineet.gupta@linux.dev>
+
+	PR tree-optimization/127853
+	* gcc.dg/torture/clz-table-zero-1.c: New test.
+	* gcc.dg/torture/ctz-table-zero-1.c: New test.
+	* gcc.target/aarch64/clz-ctz-table-zero.c: New test.
+	* gcc.target/i386/clz-ctz-table-nonzero.c: New test.
+	* gcc.target/i386/clz-ctz-table-zero.c: New test.
+
+2026-10-29  Vineet Gupta  <vineet.gupta@linux.dev>
+
+	PR rtl-optimization/127852
+	* gcc.target/aarch64/volatile-fuse-minus-1.c: New test.
+	* gcc.target/aarch64/volatile-fuse-minus-2.c: New test.
+	* gcc.target/i386/volatile-fuse-minus-1.c: New test.
+	* gcc.target/i386/volatile-fuse-minus-2.c: New test.
+
+2026-10-29  Haochen Jiang  <haochen.jiang@intel.com>
+
+	PR target/127459
+	* gcc.target/i386/pr127459-1a.c: New test.
+	* gcc.target/i386/pr127459-1b.c: Ditto.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-13  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127858
+	* gcc.dg/torture/pr127858.c: New testcase.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-12  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127814
+	* gcc.dg/vect/vect-pr127814.c: New testcase.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-08  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127764
+	* gcc.dg/torture/pr127764.c: New testcase.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-09  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127762
+	* gcc.dg/field-merge-27.c: New test.
+	* gcc.dg/field-merge-29.c: New test.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-25  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127601
+	* gcc.dg/vect/vect-pr127601.c: New testcase.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-25  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127600
+	* gcc.dg/vect/vect-cond-reduc-7.c: New testcase.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-25  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127588
+	* gcc.dg/vect/vect-iv-15.c: New testcase.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-09  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127521
+	* gcc.dg/field-merge-30.c: New test.
+	* gcc.dg/field-merge-31.c: New test.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-17  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127407
+	* gcc.dg/vect/vect-pr127407.c: New testcase.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-17  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127405
+	* gcc.dg/tree-ssa/predcom-10.c: New test.
+
+2026-10-28  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-10-09  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/126563
+	* gcc.dg/tree-ssa/ssa-ifcombine-14.c: New test.
+	* gcc.dg/tree-ssa/ssa-ifcombine-15.c: New test.
+
+2026-10-27  Thomas Koenig  <tkoenig@gcc.gnu.org>
+
+	Backported from master:
+	2026-10-26  Thomas Koenig  <tkoenig@gcc.gnu.org>
+
+	PR fortran/128124
+	* gfortran.dg/unsigned_45.f90: Require effective target
+	fortran_integer_16.
+	* gfortran.dg/unsigned_46.f90: New test.
+
+2026-10-27  Igor Shevlyakov  <igor@tachyum.com>
+
+	Backported from master:
+	2026-10-09  Igor Shevlyakov  <igor@tachyum.com>
+
+	PR tree-optimization/127784
+	* gcc.dg/vect/vect-simd-clone-allones-mask.c: New test.
+
+2026-10-27  Hugo Sales  <hugo@hsal.es>
+
+	Backported from master:
+	2026-10-16  Hugo Sales  <hugo@hsal.es>
+
+	PR ipa/127917
+	* g++.dg/ipa/pr127917.C: New test.
+
+2026-10-27  liuhongt  <hongtao.liu@intel.com>
+
+	Backported from master:
+	2026-10-19  liuhongt  <hongtao.liu@intel.com>
+
+	PR target/127897
+	* gcc.target/i386/pr127897-1.c: New test.
+	* gcc.target/i386/pr127897-2.c: Likewise.
+	* gcc.target/i386/pr127897-3.c: Likewise.
+
+2026-10-26  Harald Anlauf  <anlauf@gmx.de>
+
+	Backported from master:
+	2026-10-19  Harald Anlauf  <anlauf@gmx.de>
+
+	PR fortran/127881
+	* gfortran.dg/bind_c_char_value.f90: New test.
+	* gfortran.dg/bind_c_char_value_aux.c: New test.
+
+2026-10-25  Thomas Koenig  <tkoenig@gcc.gnu.org>
+
+	Backported from master:
+	2026-10-24  Thomas Koenig  <tkoenig@gcc.gnu.org>
+
+	PR fortran/128124
+	* gfortran.dg/unsigned_45.f90: New test.
+
+2026-10-24  Igor Shevlyakov  <igor@tachyum.com>
+
+	PR middle-end/127785
+	* gcc.dg/opt-ordered-and-nonequal-1.c: Add -fno-trapping-math and
+	scan the optimized dump.
+	* gcc.dg/opt-ordered-and-nonequal-2.c: New test.
+	* gcc.dg/torture/cmp-of-cmp-fenv-1.c: New test.
+	* gcc.target/i386/opt-comi-1.c: Add -fno-trapping-math.
+	* gcc.target/i386/avx10_2-compare-1b.c: Likewise.
+
+2026-10-23  Marek Polacek  <polacek@redhat.com>
+
+	Backported from master:
+	2026-10-23  Marek Polacek  <polacek@redhat.com>
+
+	PR c++/127232
+	* g++.dg/reflect/extract2.C: Adjust dg-error.
+	* g++.dg/reflect/extract3.C: Add dg-error.  Add tests using
+	object_of.
+	* g++.dg/reflect/extract13.C: New test.
+	* g++.dg/reflect/extract14.C: New test.
+
+2026-10-23  Marek Polacek  <polacek@redhat.com>
+
+	Backported from master:
+	2026-10-23  Marek Polacek  <polacek@redhat.com>
+
+	PR c++/126794
+	* g++.dg/reflect/member16.C: Adjust dg-error.
+	* g++.dg/reflect/member25.C: New test.
+
+2026-10-23  Marek Polacek  <polacek@redhat.com>
+
+	Backported from master:
+	2026-10-23  Marek Polacek  <polacek@redhat.com>
+
+	PR c++/127749
+	* g++.dg/reflect/dep17.C: New test.
+
+2026-10-23  Stefan Schulze Frielinghaus  <stefansf@gcc.gnu.org>
+
+	Backported from master:
+	2026-10-06  Stefan Schulze Frielinghaus  <stefansf@gcc.gnu.org>
+		    Jakub Jelinek  <jakub@redhat.com>
+
+	PR target/127692
+	* gcc.target/s390/pr127692-1.c: New test.
+
+2026-10-22  Eric Botcazou  <ebotcazou@adacore.com>
+
+	* gnat.dg/specs/generic_inst11.ads: New test.
+	* gnat.dg/specs/generic_inst11_pkg.ads: New helper package.
+	* gnat.dg/specs/generic_inst11_pkg-g1.ads: Likewise.
+	* gnat.dg/specs/generic_inst11_pkg-g1-parser.ads: Likewise.
+	* gnat.dg/specs/generic_inst11_pkg-g1-parser-g2.ads: Likewise.
+	* gnat.dg/specs/generic_inst11_pkg-g1-parser-g2-parser.ads: Likewise
+
+2026-10-22  Christophe Lyon  <christophe.lyon@arm.com>
+
+	Backported from master:
+	2026-10-21  Christophe Lyon  <christophe.lyon@arm.com>
+
+	PR testsuite/126082
+	* lib/target-supports.exp
+	(check_effective_target_arm_fp16_ok_nocache): Iterate to find
+	suitable flags.
+
+2026-10-22  Christophe Lyon  <christophe.lyon@arm.com>
+
+	Backported from master:
+	2026-10-21  Christophe Lyon  <christophe.lyon@arm.com>
+
+	* gcc.target/arm/mve/general-c/nomve_fp_1.c: Add -mthumb to
+	dg-options.
+
+2026-10-20  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-10-19  Uros Bizjak  <ubizjak@gmail.com>
+		    Vineet Gupta  <vineet.gupta@linux.dev>
+
+	PR target/127851
+	* gcc.target/i386/volatile-fuse-order-1.c: New test.
+	* gcc.target/i386/volatile-fuse-order-2.c: Likewise.
+	* gcc.target/i386/volatile-fuse-order-3.c: Likewise.
+
+2026-10-19  Marek Polacek  <polacek@redhat.com>
+
+	Backported from master:
+	2026-10-19  Marek Polacek  <polacek@redhat.com>
+
+	PR c++/126680
+	* g++.dg/reflect/decomp1.C: New test.
+
+2026-10-19  Eric Botcazou  <ebotcazou@adacore.com>
+
+	* gnat.dg/task7.adb: New test.
+	* gnat.dg/task7_pkg.ads: New helper package.
+
+2026-10-19  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	Backported from master:
+	2026-10-16  Kyrylo Tkachov  <ktkachov@nvidia.com>
+
+	PR tree-optimization/127357
+	PR tree-optimization/127916
+	* gcc.dg/torture/pr127357.c: New test.
+
+2026-10-16  Jeff Law  <jeffreyalaw@gmail.com>
+
+	Backported from master:
+	2026-09-27  Jeff Law  <jeffreyalaw@gmail.com>
+
+	PR tree-optimization/126462
+	* gcc.dg/torture/pr126462.c: New test.
+
+2026-10-15  Jerry DeLisle  <jvdelisle@gcc.gnu.org>
+
+	Backported from master:
+	2026-10-13  Jerry DeLisle  <jvdelisle@gcc.gnu.org>
+
+	PR fortran/110421
+	* gfortran.dg/pr110421.f90: New test.
+
+2026-10-14  Harald Anlauf  <anlauf@gmx.de>
+
+	Backported from master:
+	2026-10-13  Harald Anlauf  <anlauf@gmx.de>
+
+	PR fortran/127845
+	* gfortran.dg/findloc_11.f90: New test.
+
+2026-10-14  Harald Anlauf  <anlauf@gmx.de>
+
+	Backported from master:
+	2026-10-13  Harald Anlauf  <anlauf@gmx.de>
+		    Federico Perini  <federico.perini@gmail.com>
+
+	PR fortran/127846
+	* gfortran.dg/minmaxloc_mask_back.f90: New test.
+
+2026-10-14  Harald Anlauf  <anlauf@gmx.de>
+
+	Backported from master:
+	2026-10-03  Harald Anlauf  <anlauf@gmx.de>
+
+	PR fortran/127683
+	* gfortran.dg/pr127683.f90: New test.
+
+2026-10-13  liuhongt  <hongtao.liu@intel.com>
+
+	Backported from master:
+	2026-10-12  liuhongt  <hongtao.liu@intel.com>
+
+	PR tree-optimization/127382
+	* gcc.dg/bitint-146.c: New test.
+	* gcc.target/i386/pr127382.c: Likewise.
+
+2026-10-11  Robin Dapp  <robin.dapp@oss.qualcomm.com>
+
+	Backported from master:
+	2026-09-28  Robin Dapp  <robin.dapp@oss.qualcomm.com>
+
+	PR target/127553
+	* gcc.target/riscv/rvv/base/bug-9.c: Adjust test expectation.
+	* gcc.target/riscv/rvv/base/intrinsic_required_ext-1.c: Ditto.
+	* gcc.target/riscv/rvv/base/intrinsic_required_ext-10.c: Ditto.
+	* gcc.target/riscv/rvv/base/intrinsic_required_ext-2.c: Ditto.
+	* gcc.target/riscv/rvv/base/intrinsic_required_ext-3.c: Ditto.
+	* gcc.target/riscv/rvv/base/intrinsic_required_ext-4.c: Ditto.
+	* gcc.target/riscv/rvv/base/intrinsic_required_ext-5.c: Ditto.
+	* gcc.target/riscv/rvv/base/intrinsic_required_ext-6.c: Ditto.
+	* gcc.target/riscv/rvv/base/intrinsic_required_ext-7.c: Ditto.
+	* gcc.target/riscv/rvv/base/intrinsic_required_ext-8.c: Ditto.
+	* gcc.target/riscv/rvv/base/intrinsic_required_ext-9.c: Ditto.
+	* gcc.target/riscv/rvv/base/pr114988-1.c: Ditto.
+	* gcc.target/riscv/rvv/base/pr114988-2.c: Ditto.
+	* gcc.target/riscv/rvv/base/pr120436.c: Ditto.
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-17.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-18.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-19.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-20.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-21.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-22.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-23.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-24.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-25.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-26.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-27.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-28.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-29.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-3.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-7.c:
+	* gcc.target/riscv/rvv/base/target_attribute_v_with_intrinsic-8.c:
+	* gcc.target/riscv/pr127553.c: New test.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-09  Jakub Jelinek  <jakub@redhat.com>
+
+	PR preprocessor/121508
+	PR preprocessor/123339
+	* c-c++-common/cpp/pr121508-1.c: New test.
+	* c-c++-common/cpp/pr121508-2.c: New test.
+	* c-c++-common/cpp/pr121508-3.c: New test.
+	* c-c++-common/cpp/pr121508-4.c: New test.
+	* c-c++-common/cpp/pr121508-5.c: New test.
+	* c-c++-common/cpp/pr123339.c: New test.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-10-07  Jakub Jelinek  <jakub@redhat.com>
+
+	* g++.dg/warn/Walloc-size-2.C: New test.
+
+2026-10-10  Yongqiang Tian  <yqtian668@gmail.com>
+
+	Backported from master:
+	2026-10-02  Yongqiang Tian  <yqtian668@gmail.com>
+
+	PR tree-optimization/127687
+	* gcc.dg/pr127687.c: New test.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-30  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/127492
+	* gcc.dg/pr127492.c: Require int128 effective target and either
+	sync_int_128_runtime or libatomic_available.  Drop the long long
+	fallback, but define T only if it is not defined already.
+	* gcc.dg/pr127492-2.c: New test.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-25  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/127517
+	* gcc.dg/torture/bitint-109.c: New test.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-23  Jakub Jelinek  <jakub@redhat.com>
+
+	PR c++/125536
+	* g++.dg/template/unify14.C: New test.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-22  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/127492
+	* gcc.dg/pr127492.c: New test.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-21  Jakub Jelinek  <jakub@redhat.com>
+
+	PR c++/127493
+	* g++.dg/reflect/source_location_of1.C (struct G, struct H): New
+	types.  Add asserts for source_location_of of member function and
+	member function template.
+	* g++.dg/reflect/source_location_of2.C: Expect implicitEqLine rather
+	than 0 for line of ^^ImplicitEq::operator==.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-21  Jakub Jelinek  <jakub@redhat.com>
+
+	PR target/127498
+	* gcc.target/i386/gfni-pr127498.c: New test.
+	* gcc.target/i386/shift-gf2p8affine-5.c: Use -mavx2 in dg-options
+	instead of -mavx.  Expect 46 insns instead of 31.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-18  Jakub Jelinek  <jakub@redhat.com>
+
+	* gcc.dg/bitint-142.c (main): Don't set z to ~0, instead memset
+	it to ~0.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-18  Jakub Jelinek  <jakub@redhat.com>
+		    Manjunath Matti  <mmatti@linux.ibm.com>
+
+	PR middle-end/127378
+	* gcc.dg/bitint-145.c: New test.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-16  Jakub Jelinek  <jakub@redhat.com>
+
+	PR c/127383
+	* gcc.dg/torture/bitint-108.c: New test.
+	* gcc.dg/bitint-143.c: New test.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-15  Jakub Jelinek  <jakub@redhat.com>
+
+	PR target/127352
+	* gcc.target/i386/pr127352.c: New test.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-14  Jakub Jelinek  <jakub@redhat.com>
+
+	PR middle-end/127336
+	* gcc.dg/pr127336.c: New test.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-11  Jakub Jelinek  <jakub@redhat.com>
+
+	PR c++/127276
+	* g++.dg/reflect/pr127276.C: New test.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-03  Jakub Jelinek  <jakub@redhat.com>
+
+	PR c++/127109
+	* g++.dg/cpp26/decomp32.C: New test.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-09-02  Jakub Jelinek  <jakub@redhat.com>
+
+	PR tree-optimization/127149
+	* gcc.dg/bitint-142.c: New test.
+
+2026-10-10  Jakub Jelinek  <jakub@redhat.com>
+
+	Backported from master:
+	2026-08-31  Jakub Jelinek  <jakub@redhat.com>
+
+	PR c++/126922
+	* g++.dg/reflect/mangle10.C: New test.
+
+2026-10-08  Georg-Johann Lay  <avr@gjlay.de>
+
+	Backported from master:
+	2026-10-08  Georg-Johann Lay  <avr@gjlay.de>
+
+	PR target/127482
+	* gcc.target/avr/torture/pr127482.c: New test.
+
+2026-10-08  Stefan Schulze Frielinghaus  <stefansf@gcc.gnu.org>
+
+	Backported from master:
+	2026-09-20  Stefan Schulze Frielinghaus  <stefansf@gcc.gnu.org>
+
+	PR middle-end/127474
+	* gcc.dg/torture/pr127474.c: New test.
+
+2026-10-08  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-09-30  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/127650
+	* gcc.target/i386/pr127650.c: New test.
+
+2026-10-07  Jason Merrill  <jason@redhat.com>
+
+	PR c++/122774
+	* g++.dg/modules/gmf-7_a.C: New test.
+	* g++.dg/modules/gmf-7_b.C: New test.
+
+2026-10-07  Eric Botcazou  <ebotcazou@adacore.com>
+
+	* gnat.dg/renaming20.adb: New test.
+
+2026-10-07  Eric Botcazou  <ebotcazou@adacore.com>
+
+	* gnat.dg/protected_subtype2.adb: New test.
+
+2026-10-06  Marek Polacek  <polacek@redhat.com>
+
+	Backported from master:
+	2026-10-06  Marek Polacek  <polacek@redhat.com>
+
+	PR c++/127707
+	* g++.dg/reflect/ns12.C: New test.
+
+2026-10-05  Julio Sotoriva De Bastiani  <Julio.SotorivaDeBastiani@arm.com>
+
+	PR target/126096
+	* gcc.target/aarch64/sve2/acle/general/whilele_1.c: New test.
+	* gcc.target/aarch64/sve2/acle/general/whilelt_1.c: New test.
+
+2026-10-04  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	Backported from master:
+	2026-10-04  Torbjörn SVENSSON  <torbjorn.svensson@foss.st.com>
+
+	* gcc.target/arm/mve/intrinsics/vcmpeqq_n_f16.c: Set
+	-mtune=cortex-m55 to get stable assembly.
+	* gcc.target/arm/mve/intrinsics/vcmpeqq_n_f32.c: Likewise.
+	* gcc.target/arm/mve/intrinsics/vcmpgeq_n_f16.c: Likewise.
+	* gcc.target/arm/mve/intrinsics/vcmpgeq_n_f32.c: Likewise.
+	* gcc.target/arm/mve/intrinsics/vcmpgtq_n_f16.c: Likewise.
+	* gcc.target/arm/mve/intrinsics/vcmpgtq_n_f32.c: Likewise.
+	* gcc.target/arm/mve/intrinsics/vcmpleq_n_f16.c: Likewise.
+	* gcc.target/arm/mve/intrinsics/vcmpleq_n_f32.c: Likewise.
+	* gcc.target/arm/mve/intrinsics/vcmpltq_n_f16.c: Likewise.
+	* gcc.target/arm/mve/intrinsics/vcmpltq_n_f32.c: Likewise.
+	* gcc.target/arm/mve/intrinsics/vcmpneq_n_f16.c: Likewise.
+	* gcc.target/arm/mve/intrinsics/vcmpneq_n_f32.c: Likewise.
+	* gcc.target/arm/mve/intrinsics/vdupq_n_f16.c: Likewise.
+	* gcc.target/arm/mve/intrinsics/vdupq_n_f32.c: Likewise.
+	* gcc.target/arm/mve/dlstp-invalid-asm.c: Likewise.
+
+2026-10-03  Marek Polacek  <polacek@redhat.com>
+
+	Backported from master:
+	2026-10-03  Marek Polacek  <polacek@redhat.com>
+
+	PR c++/127672
+	* g++.dg/warn/Wsubobject-linkage-6.C: New test.
+
+2026-10-03  Marek Polacek  <polacek@redhat.com>
+
+	Backported from master:
+	2026-10-03  Marek Polacek  <polacek@redhat.com>
+
+	PR c++/126654
+	* g++.dg/reflect/ns11.C: New test.
+
+2026-10-02  Tamar Christina  <tamar.christina@arm.com>
+
+	Backported from master:
+	2026-09-24  Tamar Christina  <tamar.christina@arm.com>
+
+	PR tree-optimization/127579
+	* gcc.target/aarch64/pr127579.c: New test.
+
+2026-10-01  Christophe Lyon  <christophe.lyon@arm.com>
+
+	Backported from master:
+	2026-10-01  Christophe Lyon  <christophe.lyon@arm.com>
+
+	* gcc.target/arm/armv6-unaligned-load-ice.c: Remove dg-skip-if,
+	fix dg-options and dg-add-options.
+	* gcc.target/arm/attr-unaligned-load-ice.c: Remove dg-skip-if and
+	fix dg-options.
+	* gcc.target/arm/attr_arm-err.c: Remove dg-skip-if.
+	* gcc.target/arm/combine-cmp-shift.c: Remove dg-skip-if, useless
+	-mcpu=cortex-a8 and require arm_arch_v7a.
+	* gcc.target/arm/lob2.c: Remove dg-skip-if, and require
+	arm_arch_v8_1m_main.
+	* gcc.target/arm/lob5.c: Likewise.
+	* gcc.target/arm/pr50305.c: Remove dg-skip-if and require
+	arm_arch_v7a_arm.
+
+2026-09-30  Jerry DeLisle  <jvdelisle@gcc.gnu.org>
+
+	Backported from master:
+	2026-09-29  Jerry DeLisle  <jvdelisle@gcc.gnu.org>
+
+	PR fortran/127187
+	* gfortran.dg/associate_90.f90: Add -fdump-tree-original and check
+	that no associate-name points to a string length.
+
+2026-09-30  Alfie Richards  <alfie.richards@arm.com>
+
+	Backported from master:
+	2026-09-15  Alfie Richards  <alfie.richards@arm.com>
+		    Tamar Christina  <Tamar.Christina@arm.com>
+
+	PR target/126629
+	* gcc.target/aarch64/sve/pr126629.c: New test.
+	* gcc.target/aarch64/sve/pr126629_extend.c: New test.
+	* gcc.target/aarch64/sve/pr126629_gather.c: New test.
+	* gcc.target/aarch64/sve/pr126629_gather2.c: New test.
+
+2026-09-29  Marek Polacek  <polacek@redhat.com>
+
+	Backported from master:
+	2026-09-29  Marek Polacek  <polacek@redhat.com>
+
+	PR c++/127643
+	* g++.dg/reflect/members_of18.C: New test.
+
+2026-09-26  Jerry DeLisle  <jvdelisle@gcc.gnu.org>
+
+	Backported from master:
+	2026-09-26  Jerry DeLisle  <jvdelisle@gcc.gnu.org>
+
+	PR fortran/127187
+	PR fortran/127187
+	* gfortran.dg/associate_90.f90: New test.
+
+2026-09-26  Jerry DeLisle  <jvdelisle@gcc.gnu.org>
+
+	Backported from master:
+	2026-05-11  Jerry DeLisle  <jvdelisle@gcc.gnu.org>
+
+	* gfortran.dg/coarray_51.f90: New test.
+
+2026-09-23  Zhongyao Chen  <chenzhongyao.hit@gmail.com>
+
+	Backported from master:
+	2026-09-18  Zhongyao Chen  <chenzhongyao.hit@gmail.com>
+
+	PR rtl-optimization/127367
+	* gcc.dg/torture/pr127367.c: New test.
+
+2026-09-23  liuhongt  <hongtao.liu@intel.com>
+
+	Backported from master:
+	2026-09-22  liuhongt  <hongtao.liu@intel.com>
+
+	PR target/127500
+	* gcc.target/i386/pr127500.c: New test.
+
+2026-09-22  Uros Bizjak  <ubizjak@gmail.com>
+
+	Backported from master:
+	2026-09-21  Uros Bizjak  <ubizjak@gmail.com>
+
+	PR target/127461
+	* gcc.target/i386/pr127461.c: New test.
+
+2026-09-18  Srinath Parvathaneni  <srinath.parvathaneni@arm.com>
+
+	Backported from master:
+	2026-09-01  Srinath Parvathaneni  <srinath.parvathaneni@arm.com>
+
+	* gcc.target/aarch64/acle/hint-1.c: New test.
+	* gcc.target/aarch64/acle/hint-2.c: Likewise.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-15  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127390
+	* gcc.dg/vect/vect-pr127390.c: New testcase.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-14  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127377
+	* gcc.dg/torture/pr127377.c: New testcase.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-09  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127262
+	* gcc.dg/pr127262.c: New testcase.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-01  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127130
+	* gcc.dg/torture/pr127130-1.c: New testcase.
+	* gcc.dg/torture/pr127130-2.c: Likewise.
+	* gcc.dg/gomp/static-chunk-size-one.c: Adjust.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-08-25  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127049
+	* g++.dg/torture/pr127049.C: New testcase.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-08-24  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/127000
+	* gcc.dg/torture/pr127000.c: New testcase.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-15  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/126760
+	PR tree-optimization/127391
+	* gcc.dg/vect/vect-pr126760.c: New testcase.
+	* gcc.dg/vect/vect-pr127391.c: Likewise.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-08-10  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/126658
+	* gcc.dg/torture/pr126658.c: New testcase.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-09  Richard Biener  <rguenther@suse.de>
+
+	PR ipa/126153
+	* gcc.dg/torture/ipa-bitfield-predicate-1.c: New test.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-09  Richard Biener  <rguenther@suse.de>
+
+	PR tree-optimization/126153
+	* gcc.dg/torture/sso-fre-1.c: New test.
+
+2026-09-16  Richard Biener  <rguenther@suse.de>
+
+	Backported from master:
+	2026-09-02  Richard Biener  <rguenther@suse.de>
+
+	PR ipa/126153
+	* gcc.dg/torture/pr126153.c: New test.
+
+2026-09-14  Jeff Law  <jeffreyalaw@gmail.com>
+
+	Backported from master:
+	2026-09-13  Jeff Law  <jeffreyalaw@gmail.com>
+		    Sun Yuechi  <sunyuechi@iscas.ac.cn
+
+	* gcc.target/riscv/bclr-lowest-set-bit-1.c: Update expected output.
+	* gcc.target/riscv/bclr-lowest-set-bit-2.c: New test.
+
+2026-09-14  Jeff Law  <jeffrey.law@oss.qualcomm.com>
+
+	Backported from master:
+	2026-09-11  Jeff Law  <jeffrey.law@oss.qualcomm.com>
+
+	PR target/127306
+	* gcc.target/riscv/pr127306.c: New test.
+
+2026-09-13  Zhou Qiankang  <wszqkzqk@qq.com>
+
+	Backported from master:
+	2026-06-08  Zhou Qiankang  <wszqkzqk@qq.com>
+
+	PR c++/125642
+	* g++.dg/pr125642.C: New test.
+
+2026-09-13  Xi Ruoyao  <xry111@xry111.site>
+
+	Backported from master:
+	2026-09-13  Xi Ruoyao  <xry111@xry111.site>
+
+	PR target/127153
+	* c-c++-common/pr127153.c: New test.
+
+2026-09-12  Zhongyao Chen  <chenzhongyao.hit@gmail.com>
+
+	Backported from master:
+	2026-09-08  Zhongyao Chen  <chenzhongyao.hit@gmail.com>
+
+	PR target/126932
+	* gcc.target/riscv/rvv/autovec/ternop/pr126932.c: New test.
+
+2026-09-11  Robin Dapp  <robin.dapp@oss.qualcomm.com>
+
+	PR middle-end/127256
+	* g++.target/aarch64/pr127256.C: New test.
+
+2026-09-11  Richard Earnshaw  <rearnsha@arm.com>
+
+	Backported from master:
+	2026-09-04  Richard Earnshaw  <rearnsha@arm.com>
+
+	PR target/126463
+	* gcc.target/aarch64/negv.c: New test.
+
 2026-09-08  Jin Ma  <jinma@linux.alibaba.com>
 
 	Backported from master:

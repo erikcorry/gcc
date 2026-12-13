@@ -2064,18 +2064,23 @@ package body Sem_Aggr is
             --  verify legality. We use a copy because the expression will be
             --  analyzed anew when the enclosing aggregate is expanded and the
             --  construct is rewritten as a loop with a new iteration variable.
+            --  However, we need to preanalyze the expression itself inside a
+            --  generic to be able to capture global references present in it.
             --  This does not apply to SPARK mode, where expansion is skipped.
 
             --  If the parent is a component association, we also temporarily
             --  point its Expression field to the copy, because analysis may
             --  expect this invariant to hold.
 
-            if Iterated_Expr and then not GNATprove_Mode then
+            if Iterated_Expr
+              and then not Inside_A_Generic
+              and then not GNATprove_Mode
+            then
                declare
                   In_Assoc : constant Boolean :=
                     Nkind (Parent (Expr)) in N_Component_Association
                                            | N_Iterated_Component_Association;
-                  New_Expr : constant Node_Id := Copy_Separate_Tree (Expr);
+                  New_Expr : constant Node_Id := New_Copy_Tree (Expr);
 
                begin
                   Set_Parent (New_Expr, Parent (Expr));
@@ -2186,6 +2191,10 @@ package body Sem_Aggr is
 
          if Present (Iterator_Specification (N)) then
             Preanalyze (Iterator_Specification (N));
+
+         elsif Reverse_Present (N) then
+            Error_Msg_N ("REVERSE not allowed for a choice list", N);
+            return Failure;
 
          --  Otherwise, analyze discrete choices and make the index visible
 
@@ -2558,18 +2567,8 @@ package body Sem_Aggr is
                      Choice : constant Node_Id :=
                        First (Discrete_Choices (Assoc));
                      Copy   : Node_Id;
+
                   begin
-
-                     --  A copy of Choice is made before it's analyzed,
-                     --  to preserve prefixed calls in their original form,
-                     --  because otherwise the analysis of Choice can transform
-                     --  such calls to normal form, and the later analysis of
-                     --  the iterator_specification created below may trigger
-                     --  an error on the call (in the case where the function
-                     --  is not directly visible).
-
-                     Copy := Copy_Separate_Tree (Choice);
-
                      --  This is an association with a Defining_Identifier and
                      --  Discrete_Choice_List, but if the latter has a single
                      --  choice denoting an object (including a function call)
@@ -2578,6 +2577,16 @@ package body Sem_Aggr is
                      --  association accordingly.
 
                      if No (Next (Choice)) then
+                        --  A copy of Choice is made before it's analyzed,
+                        --  to preserve prefixed calls in their original form,
+                        --  because otherwise the analysis can transform such
+                        --  calls to normal form, and the later analysis of the
+                        --  iterator_specification created below may trigger an
+                        --  error on the call (in the case where the function
+                        --  is not directly visible).
+
+                        Copy := Copy_Separate_Tree (Choice);
+
                         Analyze (Choice);
 
                         if Is_Object_Reference (Choice)
@@ -4512,12 +4521,18 @@ package body Sem_Aggr is
 
                Enter_Name (Id);
 
-               --  Analyze a copy of the expression, to verify legality. We use
-               --  a copy because the expression will be analyzed anew when the
-               --  enclosing aggregate is expanded, and the construct is
-               --  rewritten as a loop with a new index variable.
+               --  Preanalyze a copy of the expression to verify legality. We
+               --  use a copy because the expression will be analyzed anew when
+               --  the enclosing aggregate is expanded and the construct is
+               --  rewritten as a loop with a new iteration variable. However,
+               --  we need to preanalyze the expression itself inside a generic
+               --  to be able to capture global references present in it.
 
-               Expr := Copy_Separate_Tree (Expression (Assoc));
+               if Inside_A_Generic then
+                  Expr := Expression (Assoc);
+               else
+                  Expr := New_Copy_Tree (Expression (Assoc));
+               end if;
                Set_Parent (Expr, Assoc);
                Preanalyze_And_Resolve (Expr, Component_Type (Typ));
                End_Scope;

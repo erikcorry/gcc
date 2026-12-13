@@ -6497,12 +6497,20 @@ aarch64_expand_sve_const_pred_trn (rtx target, rtx_vector_builder &builder,
      A: { 0, 1, 2, 3, _, _, _, _, 8, 9, 10, 11, _, _, _, _ }
      B: { 4, 5, 6, 7, _, _, _, _, 12, 13, 14, 15, _, _, _, _ }
 
-     where _ indicates elements that will be discarded by the permute.
+     where _ indicates elements that will be discarded by the permute.  */
+  gcc_checking_assert (pow2p_hwi (builder.npatterns ())
+		       && pow2p_hwi (permute_size));
+  /* Each pattern of A and B must have a fixed value of (I & PERMUTE_SIZE),
+     so encode them with at least 2 * PERMUTE_SIZE patterns.  Both counts
+     are powers of 2, so the result is a multiple of BUILDER's pattern
+     count.  */
+  unsigned int npatterns = MAX (builder.npatterns (), 2 * permute_size);
+  unsigned int nelts = npatterns * builder.nelts_per_pattern ();
 
-     First calculate the ELT_SIZEs for A and B.  */
+  /* First calculate the ELT_SIZEs for A and B.  */
   unsigned int a_elt_size = GET_MODE_SIZE (DImode);
   unsigned int b_elt_size = GET_MODE_SIZE (DImode);
-  for (unsigned int i = 0; i < builder.encoded_nelts (); i += elt_size)
+  for (unsigned int i = 0; i < nelts; i += elt_size)
     if (INTVAL (builder.elt (i)) != 0)
       {
 	if (i & permute_size)
@@ -6514,11 +6522,10 @@ aarch64_expand_sve_const_pred_trn (rtx target, rtx_vector_builder &builder,
   b_elt_size &= -b_elt_size;
 
   /* Now construct the vectors themselves.  */
-  rtx_vector_builder a_builder (VNx16BImode, builder.npatterns (),
+  rtx_vector_builder a_builder (VNx16BImode, npatterns,
 				builder.nelts_per_pattern ());
-  rtx_vector_builder b_builder (VNx16BImode, builder.npatterns (),
+  rtx_vector_builder b_builder (VNx16BImode, npatterns,
 				builder.nelts_per_pattern ());
-  unsigned int nelts = builder.encoded_nelts ();
   for (unsigned int i = 0; i < nelts; ++i)
     if (i & (elt_size - 1))
       {
@@ -12563,11 +12570,13 @@ aarch64_select_cc_mode (RTX_CODE code, rtx x, rtx y)
 	      << (GET_MODE_BITSIZE (mode_x).to_constant () / 2))))
     return CC_ADCmode;
 
-  /* A test for signed overflow.  */
+  /* Tests for signed overflow.  */
   if ((mode_x == DImode || mode_x == TImode)
-      && code == NE
-      && code_x == PLUS
-      && GET_CODE (y) == SIGN_EXTEND)
+      && (code == NE || code == EQ)
+      && (code_x == PLUS || code_x == MINUS || code_x == NEG)
+      && GET_CODE (XEXP (x, 0)) == SIGN_EXTEND
+      && GET_CODE (y) == SIGN_EXTEND
+      && GET_CODE (XEXP (y, 0)) == code_x)
     return CC_Vmode;
 
   /* For everything else, return CCmode.  */
@@ -28177,6 +28186,7 @@ aarch64_expand_vec_perm_const_1 (struct expand_vec_perm_d *d)
     {
       d->perm.rotate_inputs (1);
       std::swap (d->op0, d->op1);
+      std::swap (d->zero_op0_p, d->zero_op1_p);
     }
 
   if (((d->vec_flags == VEC_ADVSIMD && TARGET_SIMD)

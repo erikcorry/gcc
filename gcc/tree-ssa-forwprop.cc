@@ -1687,7 +1687,7 @@ optimize_agr_copyprop_1 (gimple *stmt, gimple *use_stmt,
       print_gimple_stmt (dump_file, use_stmt, 0, dump_flags);
     }
   if (maybe_clean_or_replace_eh_stmt (orig_stmt, use_stmt))
-    bitmap_set_bit (to_purge, gimple_bb (stmt)->index);
+    bitmap_set_bit (to_purge, gimple_bb (use_stmt)->index);
   statistics_counter_event (cfun, "copy prop for aggregate", 1);
 }
 
@@ -3490,7 +3490,9 @@ simplify_count_zeroes (gimple_stmt_iterator *gsi)
 					   ctz_val) == 2;
       zero_val = input_bits - 1 - zero_val;
     }
-  int nargs = 2;
+  /* Pass the value at zero only if the target defines it; otherwise the
+     COND_EXPR below supplies the result for zero.  */
+  int nargs = zero_ok ? 2 : 1;
 
   /* If the input value can't be zero, don't special case ctz (0).  */
   range_query *q = get_range_query (cfun);
@@ -3902,7 +3904,8 @@ simplify_vector_constructor (gimple_stmt_iterator *gsi)
 
   orig[0] = NULL;
   orig[1] = NULL;
-  tree orig_elem_type[2] = {};
+  tree orig_elem_type = NULL_TREE;
+  bool elem_sign_mismatch = false;
   conv_code = ERROR_MARK;
   bool maybe_ident = true;
   bool maybe_blend[2] = { true, true };
@@ -3927,6 +3930,9 @@ simplify_vector_constructor (gimple_stmt_iterator *gsi)
       op1 = get_bit_field_ref_def (elt->value, conv_code);
       if (op1
 	  && TREE_CODE ((ref = TREE_OPERAND (op1, 0))) == SSA_NAME
+	  /* Do not extend the live range of an SSA name that occurs in an
+	     abnormal PHI.  */
+	  && !SSA_NAME_OCCURS_IN_ABNORMAL_PHI (ref)
 	  && VECTOR_TYPE_P (TREE_TYPE (ref))
 	  && (tree_nop_conversion_p (TREE_TYPE (op1),
 				     TREE_TYPE (TREE_TYPE (ref)))
@@ -3959,9 +3965,15 @@ simplify_vector_constructor (gimple_stmt_iterator *gsi)
 	      orig[j] = ref;
 	      /* Track what element type was actually extracted (which may
 		 differ in signedness from the vector's element type due to
-		 tree_nop_conversion_p).  */
-	      if (!orig_elem_type[j])
-		orig_elem_type[j] = TREE_TYPE (op1);
+		 tree_nop_conversion_p).  The first extraction is always
+		 from ORIG[0]; remember whether a later one, from either
+		 vector, differs in signedness.  A vector type has the
+		 signedness of its element type.  */
+	      if (!orig_elem_type)
+		orig_elem_type = TREE_TYPE (op1);
+	      else if (TYPE_UNSIGNED (TREE_TYPE (op1))
+		       != TYPE_UNSIGNED (orig_elem_type))
+		elem_sign_mismatch = true;
 	      if (elem != i || j != 0)
 		maybe_ident = false;
 	      if (elem != i)
@@ -4007,7 +4019,13 @@ simplify_vector_constructor (gimple_stmt_iterator *gsi)
 	  subelt = VECTOR_TYPE_P (TREE_TYPE (elt->value))
 		   ? ssa_uniform_vector_p (elt->value)
 		   : elt->value;
-	  if (!subelt)
+	  if (!subelt
+	      /* The splat of the element of a uniform vector is a new use
+		 of that element.  Do not extend the live range of an SSA
+		 name that occurs in an abnormal PHI.  */
+	      || (VECTOR_TYPE_P (TREE_TYPE (elt->value))
+		  && TREE_CODE (subelt) == SSA_NAME
+		  && SSA_NAME_OCCURS_IN_ABNORMAL_PHI (subelt)))
 	    return false;
 	  if (!one_nonconstant)
 	    one_nonconstant = subelt;
@@ -4026,6 +4044,12 @@ simplify_vector_constructor (gimple_stmt_iterator *gsi)
   if (! orig[0]
       || ! VECTOR_TYPE_P (TREE_TYPE (orig[0])))
     return false;
+
+  /* A conversion of the permuted vector converts every element with the
+     signedness of ORIG_ELEM_TYPE, which is wrong if the elements were
+     extracted with different signedness.  */
+  if (conv_code != ERROR_MARK && elem_sign_mismatch)
+    return false;
   refnelts = TYPE_VECTOR_SUBPARTS (TREE_TYPE (orig[0])).to_constant ();
   /* We currently do not handle larger destination vectors.  */
   if (refnelts < nelts)
@@ -4040,11 +4064,11 @@ simplify_vector_constructor (gimple_stmt_iterator *gsi)
   tree perm_eltype = TREE_TYPE (TREE_TYPE (orig[0]));
   bool sign_change_p = false;
   if (conv_code != ERROR_MARK
-      && orig_elem_type[0]
-      && TYPE_SIGN (orig_elem_type[0]) != TYPE_SIGN (perm_eltype))
+      && orig_elem_type
+      && TYPE_SIGN (orig_elem_type) != TYPE_SIGN (perm_eltype))
     {
       perm_eltype = signed_or_unsigned_type_for
-	(TYPE_UNSIGNED (orig_elem_type[0]), perm_eltype);
+	(TYPE_UNSIGNED (orig_elem_type), perm_eltype);
       sign_change_p = true;
     }
   tree conv_src_type = build_vector_type (perm_eltype, nelts);
@@ -4086,8 +4110,8 @@ simplify_vector_constructor (gimple_stmt_iterator *gsi)
 	  if (CONVERT_EXPR_CODE_P (conv_code)
 	      && (2 * TYPE_PRECISION (TREE_TYPE (TREE_TYPE (orig[0])))
 		  == TYPE_PRECISION (TREE_TYPE (type)))
-	      && orig_elem_type[0]
-	      && useless_type_conversion_p (orig_elem_type[0],
+	      && orig_elem_type
+	      && useless_type_conversion_p (orig_elem_type,
 					    TREE_TYPE (TREE_TYPE (orig[0])))
 	      && mode_for_vector (as_a <scalar_mode>
 				  (TYPE_MODE (TREE_TYPE (TREE_TYPE (orig[0])))),
@@ -4128,8 +4152,8 @@ simplify_vector_constructor (gimple_stmt_iterator *gsi)
 	  else if (CONVERT_EXPR_CODE_P (conv_code)
 		   && (TYPE_PRECISION (TREE_TYPE (TREE_TYPE (orig[0])))
 		       == 2 * TYPE_PRECISION (TREE_TYPE (type)))
-		   && orig_elem_type[0]
-		   && useless_type_conversion_p (orig_elem_type[0],
+		   && orig_elem_type
+		   && useless_type_conversion_p (orig_elem_type,
 						 TREE_TYPE (TREE_TYPE (orig[0])))
 		   && mode_for_vector (as_a <scalar_mode>
 				         (TYPE_MODE
@@ -5407,6 +5431,12 @@ pass_forwprop::execute (function *fun)
 	  gimple *stmt = gsi_stmt (gsi);
 	  tree lhs, rhs;
 	  enum tree_code code;
+
+	  if (is_gimple_debug (stmt))
+	    {
+	      gsi_next (&gsi);
+	      continue;
+	    }
 
 	  gimple_set_uid (stmt, uid++);
 

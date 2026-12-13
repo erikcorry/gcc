@@ -5914,7 +5914,7 @@ foo:
 	.file 1 \"foo.c\"
 	$insn
 	.file 2 \"foo.h\"
-	ret
+	$insn
 "
    dwarf4_success=no
    gcc_GAS_CHECK_FEATURE([--gdwarf-4 with the APP marker],
@@ -6249,6 +6249,19 @@ EOF
   rm -f conftest.s conftest.o conftest
 fi
 case "$target" in
+  arm*-*-netbsd*)
+    # EABI variants of netbsd use Dwarf-based unwinding.  Use the
+    # default detected above.
+    ;;
+  arm*-*-*eabi* | arm-wrs-vxworks7* | arm*-*-freebsd* | arm*-*-phoenix* \
+  | arm*-*-symbianelf* | arm*-*-rtems* | arm*-*-fuchsia* \
+  | tic6x*-*-* )
+    # Most other Arm EABI targets do not use dwarf-based unwinding
+    # tables, and require language-specific data to be emitted in the
+    # unwind table itself, not in a separate section.  Tic6x also uses
+    # this format.
+    gcc_cv_ld_eh_gc_sections=no
+    ;;
   hppa*-*-linux*)
     # ??? This apparently exposes a binutils bug with PC-relative relocations.
     gcc_cv_ld_eh_gc_sections=no

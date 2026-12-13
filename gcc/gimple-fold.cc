@@ -4577,6 +4577,118 @@ clear_padding_add_padding (clear_padding_struct *buf,
 static void clear_padding_type (clear_padding_struct *, tree,
 				HOST_WIDE_INT, bool);
 
+/* Clear padding for a bit-field FIELD.  Helper function for
+   clear_padding_type (to handle bit-fields in RECORD_TYPE) and
+   clear_padding_union (to handle bit-fields in UNION_TYPE).  */
+
+static HOST_WIDE_INT
+clear_padding_bitfield (clear_padding_struct *buf, tree field,
+			HOST_WIDE_INT pos, HOST_WIDE_INT cur_pos,
+			bool reversep)
+{
+  HOST_WIDE_INT fldsz = TYPE_PRECISION (TREE_TYPE (field));
+  HOST_WIDE_INT bpos = tree_to_uhwi (DECL_FIELD_BIT_OFFSET (field));
+  bpos %= BITS_PER_UNIT;
+  HOST_WIDE_INT end = ROUND_UP (bpos + fldsz, BITS_PER_UNIT) / BITS_PER_UNIT;
+  if (pos + end > cur_pos)
+    {
+      if ((unsigned HOST_WIDE_INT) end
+	  > (unsigned HOST_WIDE_INT) clear_padding_buf_size / 2)
+	{
+	  if ((unsigned HOST_WIDE_INT) pos + clear_padding_unit
+	      > (unsigned HOST_WIDE_INT) cur_pos)
+	    {
+	      clear_padding_add_padding (buf,
+					 pos + clear_padding_unit - cur_pos);
+	      cur_pos = pos + clear_padding_unit;
+	    }
+	}
+      else
+	{
+	  clear_padding_add_padding (buf, pos + end - cur_pos);
+	  cur_pos = pos + end;
+	}
+    }
+  gcc_assert (cur_pos > pos
+	      && ((unsigned HOST_WIDE_INT) buf->size
+		  >= (unsigned HOST_WIDE_INT) cur_pos - pos));
+  unsigned char *p = buf->buf + buf->size - (cur_pos - pos);
+  HOST_WIDE_INT fldszu = 0;
+  auto bitfld_adjust = [&] {
+    memset (p, 0, buf->buf + buf->size - p);
+    fldszu -= buf->buf + buf->size - p;
+    clear_padding_flush (buf, false);
+    while ((unsigned HOST_WIDE_INT) fldszu
+	   > (unsigned HOST_WIDE_INT) 2 * clear_padding_unit)
+      {
+	HOST_WIDE_INT this_sz
+	  = MIN ((HOST_WIDE_INT) (clear_padding_buf_size - buf->size),
+		 (HOST_WIDE_INT) (fldszu - 2 * clear_padding_unit));
+	memset (buf->buf + buf->size, 0, this_sz);
+	fldszu -= this_sz;
+	cur_pos += this_sz;
+	buf->size += this_sz;
+	clear_padding_flush (buf, false);
+      }
+    clear_padding_add_padding (buf, pos + end - cur_pos);
+    cur_pos = pos + end;
+    pos = cur_pos - fldszu - ((fldsz % BITS_PER_UNIT) != 0);
+    gcc_assert (cur_pos > pos && ((unsigned HOST_WIDE_INT) buf->size
+				  >= (unsigned HOST_WIDE_INT) cur_pos - pos));
+    p = buf->buf + buf->size - (cur_pos - pos);
+  };
+  if (BYTES_BIG_ENDIAN != WORDS_BIG_ENDIAN)
+    sorry_at (buf->loc, "PDP11 bit-field handling unsupported"
+			" in %qs", "__builtin_clear_padding");
+  else if (reversep ? !BYTES_BIG_ENDIAN : BYTES_BIG_ENDIAN)
+    {
+      /* Big endian.  */
+      if (bpos + fldsz <= BITS_PER_UNIT)
+	*p &= ~(((1 << fldsz) - 1) << (BITS_PER_UNIT - bpos - fldsz));
+      else
+	{
+	  if (bpos)
+	    {
+	      *p &= ~(((1U << BITS_PER_UNIT) - 1) >> bpos);
+	      p++;
+	      fldsz -= BITS_PER_UNIT - bpos;
+	    }
+	  fldszu = fldsz / BITS_PER_UNIT;
+	  if (cur_pos < pos + end)
+	    bitfld_adjust ();
+	  memset (p, 0, fldszu);
+	  p += fldszu;
+	  fldsz %= BITS_PER_UNIT;
+	  if (fldsz)
+	    *p &= ((1U << BITS_PER_UNIT) - 1) >> fldsz;
+	}
+    }
+  else
+    {
+      /* Little endian.  */
+      if (bpos + fldsz <= BITS_PER_UNIT)
+	*p &= ~(((1 << fldsz) - 1) << bpos);
+      else
+	{
+	  if (bpos)
+	    {
+	      *p &= ~(((1 << BITS_PER_UNIT) - 1) << bpos);
+	      p++;
+	      fldsz -= BITS_PER_UNIT - bpos;
+	    }
+	  fldszu = fldsz / BITS_PER_UNIT;
+	  if (cur_pos < pos + end)
+	    bitfld_adjust ();
+	  memset (p, 0, fldszu);
+	  p += fldszu;
+	  fldsz %= BITS_PER_UNIT;
+	  if (fldsz)
+	    *p &= ~((1 << fldsz) - 1);
+	}
+    }
+  return cur_pos;
+}
+
 /* Clear padding bits of union type TYPE.  */
 
 static void
@@ -4637,7 +4749,16 @@ clear_padding_union (clear_padding_struct *buf, tree type,
 	union_buf->off = start_off;
 	union_buf->size = start_size;
 	memset (union_buf->buf, ~0, start_size);
-	clear_padding_type (union_buf, TREE_TYPE (field), fldsz, for_auto_init);
+	if (DECL_BIT_FIELD (field))
+	  {
+	    HOST_WIDE_INT cur_pos
+	      = clear_padding_bitfield (union_buf, field, 0, 0,
+					TYPE_REVERSE_STORAGE_ORDER (type));
+	    gcc_assert (cur_pos == fldsz);
+	  }
+	else
+	  clear_padding_type (union_buf, TREE_TYPE (field), fldsz,
+			      for_auto_init);
 	clear_padding_add_padding (union_buf, sz - fldsz);
 	clear_padding_flush (union_buf, true);
       }
@@ -4761,8 +4882,7 @@ type_has_padding_at_level_p (tree type)
       for (tree f = TYPE_FIELDS (type); f; f = DECL_CHAIN (f))
 	if (TREE_CODE (f) != FIELD_DECL || TREE_TYPE (f) == error_mark_node)
 	  continue;
-	else if (simple_cst_equal (TYPE_SIZE (TREE_TYPE (f)),
-				   TYPE_SIZE (type)) != 1)
+	else if (simple_cst_equal (DECL_SIZE (f), TYPE_SIZE (type)) != 1)
 	  return true;
 	else
 	  any_fields = true;
@@ -4848,64 +4968,14 @@ clear_padding_type (clear_padding_struct *buf, tree type,
 		HOST_WIDE_INT pos = int_byte_position (field);
 		if (pos >= sz)
 		  continue;
-		HOST_WIDE_INT bpos
-		  = tree_to_uhwi (DECL_FIELD_BIT_OFFSET (field));
-		bpos %= BITS_PER_UNIT;
-		HOST_WIDE_INT end
-		  = ROUND_UP (bpos + fldsz, BITS_PER_UNIT) / BITS_PER_UNIT;
-		if (pos + end > cur_pos)
+		if (pos > cur_pos)
 		  {
-		    clear_padding_add_padding (buf, pos + end - cur_pos);
-		    cur_pos = pos + end;
+		    clear_padding_add_padding (buf, pos - cur_pos);
+		    cur_pos = pos;
 		  }
-		gcc_assert (cur_pos > pos
-			    && ((unsigned HOST_WIDE_INT) buf->size
-				>= (unsigned HOST_WIDE_INT) cur_pos - pos));
-		unsigned char *p = buf->buf + buf->size - (cur_pos - pos);
-		if (BYTES_BIG_ENDIAN != WORDS_BIG_ENDIAN)
-		  sorry_at (buf->loc, "PDP11 bit-field handling unsupported"
-				      " in %qs", "__builtin_clear_padding");
-		else if (BYTES_BIG_ENDIAN)
-		  {
-		    /* Big endian.  */
-		    if (bpos + fldsz <= BITS_PER_UNIT)
-		      *p &= ~(((1 << fldsz) - 1)
-			      << (BITS_PER_UNIT - bpos - fldsz));
-		    else
-		      {
-			if (bpos)
-			  {
-			    *p &= ~(((1U << BITS_PER_UNIT) - 1) >> bpos);
-			    p++;
-			    fldsz -= BITS_PER_UNIT - bpos;
-			  }
-			memset (p, 0, fldsz / BITS_PER_UNIT);
-			p += fldsz / BITS_PER_UNIT;
-			fldsz %= BITS_PER_UNIT;
-			if (fldsz)
-			  *p &= ((1U << BITS_PER_UNIT) - 1) >> fldsz;
-		      }
-		  }
-		else
-		  {
-		    /* Little endian.  */
-		    if (bpos + fldsz <= BITS_PER_UNIT)
-		      *p &= ~(((1 << fldsz) - 1) << bpos);
-		    else
-		      {
-			if (bpos)
-			  {
-			    *p &= ~(((1 << BITS_PER_UNIT) - 1) << bpos);
-			    p++;
-			    fldsz -= BITS_PER_UNIT - bpos;
-			  }
-			memset (p, 0, fldsz / BITS_PER_UNIT);
-			p += fldsz / BITS_PER_UNIT;
-			fldsz %= BITS_PER_UNIT;
-			if (fldsz)
-			  *p &= ~((1 << fldsz) - 1);
-		      }
-		  }
+		cur_pos
+		  = clear_padding_bitfield (buf, field, pos, cur_pos,
+					    TYPE_REVERSE_STORAGE_ORDER (type));
 	      }
 	    else if (DECL_SIZE_UNIT (field) == NULL_TREE)
 	      {
@@ -7715,8 +7785,10 @@ gimple_binop_def_p (enum tree_code code, tree t, tree op[2])
    *PAND_MASK is initially set to a mask with nonzero precision, that mask is
    combined with the found mask, or adjusted in precision to match.
 
-   *PSIGNBIT is set to TRUE if, before clipping to *PBITSIZE, the mask
-   encompassed bits that corresponded to extensions of the sign bit.
+   *PSIGNBIT is set to 1 if, before clipping to *PBITSIZE, the mask
+   encompassed bits that corresponded to extensions of the sign bit, or to -1
+   if the mask encompassed bits that would be extensions of the sign bit
+   and zeroed them out.  Otherwise, it is set to 0.
 
    *PXORP is to be FALSE if EXP might be a XOR used in a compare, in which
    case, if PXOR_CMP_OP is a zero constant, it will be overridden with *PEXP,
@@ -7738,7 +7810,7 @@ static tree
 decode_field_reference (tree *pexp, HOST_WIDE_INT *pbitsize,
 			HOST_WIDE_INT *pbitpos,
 			bool *punsignedp, bool *preversep, bool *pvolatilep,
-			wide_int *pand_mask, bool *psignbit,
+			wide_int *pand_mask, int *psignbit,
 			bool *pxorp, tree *pxor_cmp_op, wide_int *pxor_and_mask,
 			gimple **pload, location_t loc[4])
 {
@@ -7750,7 +7822,7 @@ decode_field_reference (tree *pexp, HOST_WIDE_INT *pbitsize,
   tree res_ops[2];
   machine_mode mode;
   bool convert_before_shift = false;
-  bool signbit = false;
+  int signbit = 0;
   bool xorp = false;
   tree xor_cmp_op;
   wide_int xor_and_mask;
@@ -7792,7 +7864,8 @@ decode_field_reference (tree *pexp, HOST_WIDE_INT *pbitsize,
 	  if (prec_in >= prec_op)
 	    {
 	      if (prec_in > prec_op)
-		and_mask = wide_int::from (and_mask, prec_in, UNSIGNED);
+		and_mask = wide_int::from (and_mask, prec_in,
+					   TYPE_SIGN (TREE_TYPE (res_ops[1])));
 	      and_mask &= *pand_mask;
 	    }
 	  else
@@ -7943,11 +8016,16 @@ decode_field_reference (tree *pexp, HOST_WIDE_INT *pbitsize,
   if (and_mask.get_precision () != 0)
     {
       /* If the AND_MASK encompasses bits that would be extensions of
-	 the sign bit, set SIGNBIT.  */
+	 the sign bit, set SIGNBIT to 1 if any such bit is set, or -1 if
+	 they are all clear.  */
       if (!unsignedp
-	  && and_mask.get_precision () > bs
-	  && (and_mask & wi::mask (bs, true, and_mask.get_precision ())) != 0)
-	signbit = true;
+	  && and_mask.get_precision () > bs)
+	{
+	  if ((and_mask & wi::mask (bs, true, and_mask.get_precision ())) != 0)
+	    signbit = 1;
+	  else
+	    signbit = -1;
+	}
       and_mask = wide_int::from (and_mask, bs, UNSIGNED);
     }
 
@@ -8247,7 +8325,7 @@ fold_truth_andor_for_ifcombine (enum tree_code code, tree truth_type,
   HOST_WIDE_INT rnbitsize, rnbitpos, rnprec;
   bool ll_unsignedp, lr_unsignedp, rl_unsignedp, rr_unsignedp;
   bool ll_reversep, lr_reversep, rl_reversep, rr_reversep;
-  bool ll_signbit, lr_signbit, rl_signbit, rr_signbit;
+  int ll_signbit, lr_signbit, rl_signbit, rr_signbit;
   scalar_int_mode lnmode, lnmode2, rnmode;
   wide_int ll_and_mask, lr_and_mask, rl_and_mask, rr_and_mask;
   wide_int l_const, r_const;
@@ -8431,7 +8509,7 @@ fold_truth_andor_for_ifcombine (enum tree_code code, tree truth_type,
     return 0;
 
   /* ??? Can we do anything with these?  */
-  if (lr_signbit || rr_signbit)
+  if (lr_signbit > 0 || rr_signbit > 0)
     return 0;
 
   /* If the mask encompassed extensions of the sign bit before
@@ -8439,7 +8517,7 @@ fold_truth_andor_for_ifcombine (enum tree_code code, tree truth_type,
      comparing with zero, don't even try to deal with it (for now?).
      If we've already commited to a sign test, the extended (before
      clipping) mask could already be messing with it.  */
-  if (ll_signbit)
+  if (ll_signbit > 0)
     {
       if (!integer_zerop (lr_arg) || lsignbit)
 	return 0;
@@ -8450,7 +8528,7 @@ fold_truth_andor_for_ifcombine (enum tree_code code, tree truth_type,
 	ll_and_mask |= sign;
     }
 
-  if (rl_signbit)
+  if (rl_signbit > 0)
     {
       if (!integer_zerop (rr_arg) || rsignbit)
 	return 0;
@@ -8755,18 +8833,18 @@ fold_truth_andor_for_ifcombine (enum tree_code code, tree truth_type,
 	 check that they're sign or zero extensions, depending on how the
 	 left-hand operand would be extended.  If it is unsigned, or if there's
 	 a mask that zeroes out extension bits, whether because we've checked
-	 for upper bits in the mask and did not set ll_signbit, or because the
-	 sign bit itself is masked out, check that the right-hand operand is
-	 zero-extended.  */
+	 for upper bits in the mask and found them all clear (ll_signbit < 0),
+	 or because the sign bit itself is masked out, check that the
+	 right-hand operand is zero-extended.  */
       bool l_non_ext_bits = false;
       if (ll_bitsize < lr_bitsize)
 	{
 	  wide_int zext = wi::zext (l_const, ll_bitsize);
 	  if ((ll_unsignedp
+	       || ll_signbit < 0
 	       || (ll_and_mask.get_precision ()
-		   && (!ll_signbit
-		       || ((ll_and_mask & wi::mask (ll_bitsize - 1, true, ll_bitsize))
-			   == 0)))
+		   && ((ll_and_mask & wi::mask (ll_bitsize - 1, true, ll_bitsize))
+		       == 0))
 	       ? zext : wi::sext (l_const, ll_bitsize)) == l_const)
 	    l_const = zext;
 	  else
@@ -8794,10 +8872,10 @@ fold_truth_andor_for_ifcombine (enum tree_code code, tree truth_type,
 	{
 	  wide_int zext = wi::zext (r_const, rl_bitsize);
 	  if ((rl_unsignedp
+	       || rl_signbit < 0
 	       || (rl_and_mask.get_precision ()
-		   && (!rl_signbit
-		       || ((rl_and_mask & wi::mask (rl_bitsize - 1, true, rl_bitsize))
-			   == 0)))
+		   && ((rl_and_mask & wi::mask (rl_bitsize - 1, true, rl_bitsize))
+		       == 0))
 	       ? zext : wi::sext (r_const, rl_bitsize)) == r_const)
 	    r_const = zext;
 	  else
@@ -8865,6 +8943,27 @@ fold_truth_andor_for_ifcombine (enum tree_code code, tree truth_type,
 	  /* Make sure the two fields on the right
 	     correspond to the left without being swapped.  */
 	  || ll_bitpos - rl_bitpos != lr_bitpos - rr_bitpos)
+	return 0;
+
+      /* Each compare tests, for every bit in its masks, either that the bits
+	 on both sides are equal (bit in both masks), or that the bit on one
+	 side is zero (bit in one mask only).  The combined compare can only
+	 express one such test per bit, so reject combinations in which both
+	 compares test the same bit in different ways.  Check this in the
+	 left-hand frame, since the right-hand fields are laid out alike.  */
+      wide_int lr_m, rr_m;
+      if (lr_and_mask.get_precision ())
+	lr_m = wi::lshift (wide_int::from (lr_and_mask, lnprec, UNSIGNED),
+			   xll_bitpos);
+      else
+	lr_m = wi::shifted_mask (xll_bitpos, lr_bitsize, false, lnprec);
+      if (rr_and_mask.get_precision ())
+	rr_m = wi::lshift (wide_int::from (rr_and_mask, lnprec, UNSIGNED),
+			   xrl_bitpos);
+      else
+	rr_m = wi::shifted_mask (xrl_bitpos, rr_bitsize, false, lnprec);
+      if (((ll_mask | lr_m) & (rl_mask | rr_m)
+	   & ((ll_mask ^ rl_mask) | (lr_m ^ rr_m))) != 0)
 	return 0;
 
       bool r_split_load;
