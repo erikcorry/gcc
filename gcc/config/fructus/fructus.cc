@@ -3074,6 +3074,17 @@ fructus_option_override (void)
      `pop lr' and `ret' say, gets a copy of it.  */
   SET_OPTION_IF_UNSET (&global_options, &global_options_set,
 		       param_size_dup_return_growth, 1);
+
+  /* A pointer to a variable element, p = &a[i], keeps its address when it
+     is used more than once, rather than forwprop folding a[i] into every
+     use.  Folded, each use computes i times the element's size and adds
+     the array's address, which an x86 does in its addressing mode and this
+     machine in three to five instructions - and nothing at -Os brings the
+     copies back together.  crt/events-usb.c's answer computed
+     &keyboards[k] thirteen times; with this, once.  At every level: -O2 is
+     smaller too.  */
+  SET_OPTION_IF_UNSET (&global_options, &global_options_set,
+		       param_forwprop_variable_addr_uses, 1);
 }
 
 /* ==========================================================================

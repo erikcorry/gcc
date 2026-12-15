@@ -600,6 +600,30 @@ tidy_after_forward_propagate_addr (gimple *stmt)
      recompute_tree_invariant_for_addr_expr (gimple_assign_rhs1 (stmt));
 }
 
+/* Whether the pointer NAME should keep the address RHS rather than have it
+   forwarded into its uses: when the address has a variable part - &a[i],
+   not &a[2] - and NAME has more uses than
+   --param=forwprop-variable-addr-uses, when that is not 0.  Forwarded,
+   each use computes the address afresh, i times the element's size and
+   the add, which a target without scaled indexing pays at every use and
+   which nothing at -Os brings back together; kept, it is a register.
+   Debug uses do not count, so -g changes nothing.  */
+
+static bool
+variable_addr_kept_p (tree name, tree rhs)
+{
+  unsigned limit = param_forwprop_variable_addr_uses;
+  if (limit == 0 || is_gimple_min_invariant (rhs))
+    return false;
+  unsigned uses = 0;
+  imm_use_iterator iter;
+  use_operand_p use_p;
+  FOR_EACH_IMM_USE_FAST (use_p, iter, name)
+    if (!is_gimple_debug (USE_STMT (use_p)) && ++uses > limit)
+      return true;
+  return false;
+}
+
 /* NAME is a SSA_NAME representing DEF_RHS which is of the form
    ADDR_EXPR <whatever>.
 
@@ -5474,6 +5498,7 @@ pass_forwprop::execute (function *fun)
 		   || !DECL_P (base)
 		   || decl_address_invariant_p (base))
 		  && !stmt_references_abnormal_ssa_name (stmt)
+		  && !variable_addr_kept_p (lhs, rhs)
 		  && forward_propagate_addr_expr (lhs, rhs, true))
 		{
 		  fwprop_invalidate_lattice (gimple_get_lhs (stmt));
